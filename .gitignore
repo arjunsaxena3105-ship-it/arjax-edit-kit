@@ -1,0 +1,48 @@
+# Python / tools
+__pycache__/
+*.pyc
+tools/venv/
+tools/models/*
+!tools/models/README.md
+
+# Media never goes into git (too big, and the asset licences forbid re-sharing)
+*.mp4
+*.mov
+*.mkv
+*.m4a
+*.mp3
+*.wav
+*.flac
+*.aac
+*.webm
+*.npy
+*.psd
+
+# Asset libraries: keep only their README / index files
+sfx/**
+!sfx/
+!sfx/README.md
+!sfx/LIBRARY.md
+indian memes/**
+!indian memes/
+!indian memes/README.md
+VEC ASSETS/**
+!VEC ASSETS/
+!VEC ASSETS/README.md
+
+# Your episodes and work folders (raw recordings, stems, renders)
+/Episode */
+/EP*/
+/Ep */
+/episodes/*
+!/episodes/README.md
+
+# Clips Studio is cloned separately (its own git repo, AGPL)
+/clips-studio/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.claude/settings.local.json
