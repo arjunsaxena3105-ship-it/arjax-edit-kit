@@ -1,7 +1,7 @@
 # House style (the defaults Claude edits to)
 
-This is the style the kit was built for: long Hinglish gameplay commentary episodes (Where Winds Meet series)
-with meme comedy. **Change this file to your own taste.** Claude reads it before every edit, so whatever you
+This is the style the kit was built for: long Hinglish gameplay commentary episodes with meme
+comedy. **Change this file to your own taste.** Claude reads it before every edit, so whatever you
 write here becomes the default.
 
 ## Long-form episodes
@@ -14,11 +14,11 @@ write here becomes the default.
 - **Meme density:** in comedy stretches, about one comedic beat every 5–40 s. A reaction meme goes right AFTER the
   punchline (never inside it), trimmed to its catchphrase. "A Few Moments Later" covers skipped walking.
 - **Every punchline:** black-and-white + eased keyframed zoom + an SFX, held until the spoken line ends.
-- **Fast-forwards** carry the `07_Run_Dramatic_Drop` SFX.
+- **Fast-forwards** carry a dramatic "run" SFX.
 - **Text:** Impact captions, lowercase subtitles for asides (`lsub`), purple glow text, black text cards (with a
-  drum hit on each "c*tiyapa" card), HUD text on named moves and bosses, a running "WOAH xN" counter.
+  drum hit on each chapter card), HUD text on named moves and bosses, a running "WOAH xN" counter.
 - **Censoring:** bleep ALL profanity, Hindi included, with a 1 kHz tone, and write the censored word in the caption
-  with `#` (for example `b#nchod`). Never emoji or █ in captions; Impact cannot draw them.
+  with its middle letters replaced by `#`. Never emoji or █ in captions; Impact cannot draw them.
 - **No circle / oval highlights.** Use punch zooms on UI elements instead.
 - **Export:** 1080p60 H.264 (NVENC), AAC 320k, loudness −14 LUFS. No 4K.
 

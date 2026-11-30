@@ -1,7 +1,7 @@
 # indian memes/
 
-Short reaction-meme clips (mp4) that cut in right after a punchline. Nothing here is committed to git.
+Your short reaction clips (`.mp4`) that cut in right after a punchline. Nothing here is committed to git.
+The folder name is fixed, but any language works.
 
-Any language works; the folder name is just what the engine expects. The engine's `MW` table maps each file
-name to its catchphrase window. See the list in [docs/ASSETS.md](../docs/ASSETS.md), and use the
-`asset-library` skill (or `tools/bin/meme_punchlines.py`) to register your own clips.
+Best: clips you filmed yourself or cut from your own episodes. Register them with the `asset-library` skill
+(it finds the spoken line in each clip). See [docs/ASSETS.md](../docs/ASSETS.md).

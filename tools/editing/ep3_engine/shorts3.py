@@ -1,6 +1,6 @@
-"""EP3 YouTube Shorts renderer (1080x1920, 60 fps) built straight from the RAW recordings.
+"""YouTube Shorts renderer (1080x1920, 60 fps) built straight from the RAW recordings.
 
-Each Short is a list of EP3 engine blocks (blk / S_meme / card), so it inherits the EP3 rules:
+Each Short is a list of engine blocks (blk / S_meme / card), so it inherits the engine's rules:
 block edges snap out of speech, captions start on the voice, B&W beats last the whole line, silences > tight are cut,
 bleeps come from work/bleeps_final.json. This file only re-frames everything for 9:16 and builds each Short's audio.
 
@@ -89,7 +89,7 @@ def card_v(text, style):
         for ln in lines:
             w = d.textlength(ln, font=f); d.text(((W - w) / 2, y), ln, font=f, fill=(255, 255, 255)); y += 124
     else:   # end card: logo + call to action
-        logo = Image.open(os.path.join(VEC, "Flags", "wwm logo.png")).convert("RGBA"); logo.thumbnail((860, 360))
+        logo = Image.open(engine.LOGO).convert("RGBA"); logo.thumbnail((860, 360))
         im.paste(logo, ((W - logo.width) // 2, 520), logo)
         f1 = fnt("impact.ttf", 104); f2 = fnt("segoeuib.ttf", 48)
         for i, (s, c) in enumerate(text.split("\n")[:1] and [(t, YEL if i == 0 else (255, 255, 255)) for i, t in enumerate(text.split("\n"))]):

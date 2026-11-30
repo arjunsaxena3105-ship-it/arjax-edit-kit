@@ -1,4 +1,4 @@
-"""Build the EP3 mix from timeline.json + separated stems (two sources). Writes audio/mix_master.wav
+"""Build the episode mix from timeline.json + separated stems (two sources). Writes audio/mix_master.wav
 Censorship: every BLEEPS range (source seconds) mutes the voice stem, dips game audio and lays a 1 kHz bleep."""
 import os, sys, json, wave, subprocess, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -7,26 +7,13 @@ from edl import BLEEPS, MUSIC
 ROOT = os.path.dirname(os.path.abspath(__file__)); A = os.path.join(ROOT, "audio"); os.makedirs(A, exist_ok=True)
 SR = 48000
 SFXD = os.path.join(MEMES, "sfx"); VSFX = os.path.join(VEC, "sound effect")
-SFX = {"violin": "29_Tiny_Sad_Violin", "scratch": "43_Record_Scratch_Freeze", "winerr": "12_Windows_Error_Crash",
-       "yeet": "18_YEET_Throw_Swoosh", "hit": "41_Dramatic_Shocked_Hit", "oof": "14_Roblox_Death_Oof",
-       "awww": "44_Crowd_Disappointed_Awwww", "what": "06_Confused_Reverb_What", "boom": "36_Tactical_Explosion",
-       "bonk": "13_Cartoon_Bonk_Doge", "xfiles": "37_Illuminati_X_Files_Whistle", "huh": "20_Confused_Cat_HUH",
-       "jump": "33_Super_Mario_Jump", "slap": "25_Crisp_Face_Slap", "tada": "45_Victory_Tadaaaaa",
-       "sus": "24_The_Rock_Sus_Eyebrow", "kaching": "42_Cash_Register_Ka_Ching", "kawaii": "11_Anime_Kawaii_Wow",
-       "bruh": "03_Bruh_Sound_Effect", "boing": "27_Cartoon_Spring_Boing", "xp": "39_Windows_XP_Shutdown",
-       "crickets": "10_Crickets_Awkward_Silence", "badum": "09_Ba_Dum_Tss_Punchline", "run": "07_Run_Dramatic_Drop",
-       "kill": "16_Among_Us_Imposter_Kill", "trombone": "28_Sad_Trombone_Womp_Womp", "faah": "30_Faahhhh_Funny_Scream",
-       "running": "08_Why_Are_You_Running", "damage": "02_Emotional_Damage_Auughhh", "boom2": "01_Vine_Boom",
-       "rizz": "04_Rizz_Bass_Drop", "bong": "05_Taco_Bell_Bong", "nani": "15_Omae_Wa_Mou_Shindeiru_NANI",
-       "horn": "17_MLG_Air_Horn_Blasts", "yeehaw": "19_Yeehaw_Cowboy_Shout", "thug": "21_Thug_Life_Snoop_Drop",
-       "titanic": "22_Terrible_Recorder_Titanic", "troll": "23_Trollface_Laugh_Song", "fart": "31_Reverb_Wet_Fart",
-       "duck": "32_Squeaky_Rubber_Duck", "ohno": "34_Oh_No_No_No_Laugh", "goofy": "35_Goofy_Cartoon_Laugh",
-       "coda": "38_Evil_Morty_Damaged_Coda", "WHAT": "40_WHAT_Loud_Shock"}
-VSFX_F = {"whoosh": "fast-whoosh-118248.mp3", "woosh": "woosh-sound-effect.mp3", "pop": "pop-up-something-160353.mp3",
-          "pop2": "pop_7e9Is8L.mp3", "shutter": "Cam shutter 1.wav", "flashsnd": "camera shot flash 2.wav",
-          "riser": "Riser 1.wav", "glitch": "Glitch Sound Effect.mp3", "click": "mouse-click-sound.mp3",
-          "typing": "keyboard-typing-5997.mp3", "knock": "crazy-realistic-knocking-sound-troll-twitch-streamers_small.mp3",
-          "trans": "transition-base-121422.mp3", "vboom": "vine-boom.mp3", "gears": "Gears 1.wav"}
+# sound effects: short name -> file in sfx/ (without .mp3). Neutral examples; register your own (see docs/ASSETS.md).
+SFX = {"boom": "01_Boom", "scratch": "02_Record_Scratch", "badum": "03_Drum_Sting", "run": "04_Run_Riser",
+       "fail": "05_Fail", "bonk": "06_Bonk", "aww": "07_Crowd_Aww", "wow": "08_Wow", "boing": "09_Boing",
+       "tada": "10_Tada", "laugh": "11_Laugh", "crickets": "12_Crickets"}
+VSFX_F = {"whoosh": "whoosh.mp3", "woosh": "woosh_soft.mp3", "pop": "pop.mp3", "flashsnd": "camera_flash.wav",
+          "trans": "transition.mp3", "shutter": "shutter.wav", "riser": "riser.wav", "glitch": "glitch.mp3",
+          "click": "click.mp3", "typing": "typing.mp3"}
 TRANS_SFX = {"ink": ("woosh", -14), "ink3": ("woosh", -14), "ink5": ("woosh", -14), "tear": ("trans", -12), "tear2": ("trans", -12),
              "flash": ("flashsnd", -14), "flash2": ("flashsnd", -14), "burn": ("whoosh", -15)}
 
@@ -54,7 +41,12 @@ def fades(x, ms=8):
         r = np.linspace(0, 1, n, dtype=np.float32)[:, None]; x[:n] *= r; x[-n:] *= r[::-1]
     return x
 
-MK = {'mk788': 'cinematic_impacts/Big_cinematic_impact_mk788.mp3', 'mk546': 'cinematic_impacts/Cinematic_mystery_trailer_drum_hit_mk546.mp3', 'mk1143': 'cinematic_impacts/Cinematic_whoosh_deep_impact_mk1143.mp3', 'mk563': 'cinematic_impacts/Drum_deep_impact_mk563.mp3', 'mk2901': 'cinematic_impacts/Epic_movie_impact_mk2901.mp3', 'mk2918': 'cinematic_impacts/Epic_movie_trailer_whoosh_impact_mk2918.mp3', 'mk2900': 'cinematic_impacts/Movie_logo_intro_impact_mk2900.mp3', 'mk2908': 'cinematic_impacts/Movie_trailer_epic_impact_mk2908.mp3', 'mk784': 'cinematic_impacts/Reverse_cinematic_impact_trailer_mk784.mp3', 'mk2917': 'cinematic_impacts/Suspence_cinematic_impact_mk2917.mp3', 'mk1686': 'cinematic_impacts/Underground_explosion_impact_echo_mk1686.mp3', 'mk2893': 'comedy_fail/Bad_joke_drums_mk2893.mp3', 'mk2894': 'comedy_fail/Boing_hit_sound_mk2894.mp3', 'mk746': 'comedy_fail/Cartoon_dazzle_hit_and_birds_mk746.mp3', 'mk473': 'comedy_fail/Cartoon_failure_piano_mk473.mp3', 'mk395': 'comedy_fail/Cartoon_falling_whistle_mk395.mp3', 'mk2257': 'comedy_fail/Cartoon_girl_saying_no_no_no_mk2257.mp3', 'mk108': 'comedy_fail/Cartoon_monkey_mocking_and_giggling_mk108.mp3', 'mk527': 'comedy_fail/Cartoon_sad_party_horn_mk527.mp3', 'mk424': 'comedy_fail/Crowd_laugh_mk424.mp3', 'mk579': 'comedy_fail/Drum_joke_accent_mk579.mp3', 'mk2889': 'comedy_fail/Funny_cartoon_fast_splat_mk2889.mp3', 'mk2886': 'comedy_fail/Funny_clown_horn_sounds_mk2886.mp3', 'mk2876': 'comedy_fail/Funny_fail_low_tone_mk2876.mp3', 'mk2813': 'comedy_fail/Funny_squeaky_toy_hits_mk2813.mp3', 'mk2024': 'comedy_fail/Losing_piano_mk2024.mp3', 'mk2042': 'comedy_fail/Player_losing_or_failing_mk2042.mp3', 'mk422': 'comedy_fail/Small_crowd_laugh_and_applause_mk422.mp3', 'mk634': 'emotional/Haunted_slow_orchestra_mk634.mp3', 'mk697': 'emotional/Japanese_music_box_notification_mk697.mp3', 'mk691': 'emotional/Rising_harp_music_mk691.mp3', 'mk653': 'emotional/Space_soundscape_mk653.mp3', 'mk2063': 'gaming/Completion_of_a_level_mk2063.mp3', 'mk2045': 'gaming/Extra_bonus_in_a_video_game_mk2045.mp3', 'mk2062': 'gaming/Game_experience_level_increased_mk2062.mp3', 'mk2059': 'gaming/Game_level_completed_mk2059.mp3', 'mk276': 'gaming/Long_game_over_notification_mk276.mp3', 'mk253': 'gaming/Unlock_game_notification_mk253.mp3', 'mk254': 'gaming/Unlock_new_item_game_notification_mk254.mp3', 'mk2066': 'gaming/Video_game_treasure_mk2066.mp3', 'mk2199': 'martial_anime/Body_cutting_impact_mk2199.mp3', 'mk487': 'martial_anime/Cinematic_ancient_drums_heartbeat_mk487.mp3', 'mk2780': 'martial_anime/Drums_of_war_call_mk2780.mp3', 'mk566': 'martial_anime/Drum_Roll_mk566.mp3', 'mk1279': 'martial_anime/Fast_thunder_impact_mk1279.mp3', 'mk2150': 'martial_anime/Impact_of_a_blow_mk2150.mp3', 'mk2047': 'martial_anime/Martial_arts_fast_punch_mk2047.mp3', 'mk226': 'martial_anime/Medieval_show_fanfare_announcement_mk226.mp3', 'mk2152': 'martial_anime/Quick_knife_slice_cutting_mk2152.mp3', 'mk2289': 'martial_anime/Warfare_horn_mk2289.mp3', 'mk3111': 'martial_anime/Warfare_horn_trailer_hit_mk3111.mp3', 'mk682': 'risers_stingers/Cinematic_deep_drums_suspense_swell_mk682.mp3', 'mk632': 'risers_stingers/Cinematic_drama_riser_mk632.mp3', 'mk786': 'risers_stingers/Cinematic_suspense_swell_mk786.mp3', 'mk790': 'risers_stingers/Cinematic_trailer_riser_mk790.mp3', 'mk1144': 'risers_stingers/Short_space_stutter_intro_riser_mk1144.mp3', 'mk678': 'risers_stingers/Trailer_cinematic_suspense_swell_mk678.mp3', 'mk497': 'suspense_ambience/Cinematic_heartbeat_ambience_mk497.mp3', 'mk489': 'suspense_ambience/Cinematic_horror_heartbeat_transition_mk489.mp3', 'mk492': 'suspense_ambience/Cinematic_mystery_heartbeat_transition_mk492.mp3', 'mk2510': 'suspense_ambience/Cinematic_suspense_ambience_mk2510.mp3', 'mk2746': 'suspense_ambience/Creepy_organ_drone_mk2746.mp3', 'mk3081': 'suspense_ambience/Dark_cinematic_room_tone_mk3081.mp3', 'mk1177': 'suspense_ambience/Deep_cinematic_wind_hum_mk1177.mp3', 'mk498': 'suspense_ambience/Deep_heartbeat_impact_mk498.mp3', 'mk685': 'suspense_ambience/Suspense_mystery_bass_mk685.mp3', 'mk1489': 'whooshes_transitions/Air_woosh_mk1489.mp3', 'mk1486': 'whooshes_transitions/Cinematic_tunnel_reverb_woosh_mk1486.mp3', 'mk1492': 'whooshes_transitions/Cinematic_whoosh_fast_transition_mk1492.mp3', 'mk787': 'whooshes_transitions/Cinematic_whoosh_stutter_mk787.mp3', 'mk3115': 'whooshes_transitions/Fast_transitions_swoosh_mk3115.mp3', 'mk1490': 'whooshes_transitions/Fast_whoosh_transition_mk1490.mp3', 'mk1469': 'whooshes_transitions/Flying_fast_swoosh_mk1469.mp3', 'mk2623': 'whooshes_transitions/Ghostly_whoosh_passing_mk2623.mp3', 'mk2638': 'whooshes_transitions/Magic_transition_sweep_presentation_mk2638.mp3', 'mk2615': 'whooshes_transitions/Mighty_mysterious_swoosh_mk2615.mp3', 'mk1493': 'whooshes_transitions/Swirling_whoosh_mk1493.mp3', 'mk1695': 'whooshes_transitions/Whoosh_transition_explosion_echo_mk1695.mp3'}
+MK = {}   # optional extra library: short name -> path inside sfx/
+try:   # your own tables from assets_local.py (git-ignored), if present
+    import assets_local as _L
+    SFX = getattr(_L, "SFX", SFX); VSFX_F = getattr(_L, "VSFX_F", VSFX_F); MK = getattr(_L, "MK", MK)
+except ImportError:
+    pass
 def sfx_path(key):
     if key in MK: return os.path.join(SFXD, MK[key])
     if key in SFX: return os.path.join(SFXD, SFX[key] + ".mp3")

@@ -1,4 +1,4 @@
-"""Render EP4: python run.py [indices...] [--force] [--list]"""
+"""Render the episode: python run.py [indices...] [--force] [--list]"""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from edl import EDL

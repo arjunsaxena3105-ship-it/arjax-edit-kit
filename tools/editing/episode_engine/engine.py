@@ -1,4 +1,4 @@
-"""Episode edit engine (latest = the one used for WWM EP4): story blocks -> segments -> ffmpeg (NVENC 1080p60).
+"""Episode edit engine (latest): story blocks -> segments -> ffmpeg (NVENC 1080p60).
 
 Extends the EP2 engine with:
   * two source recordings ("A" = 21-03-10, "B" = 00-02-54); every block names its source
@@ -35,24 +35,9 @@ YEL = (255, 230, 0)
 HOP = 0.02
 
 # ───────────── meme punchline windows (from whisper word timings of each clip) ─────────────
-MW = {"chalo.mp4": (0, 1.55), "Kya-Bola-Tune.mp4": (0, 1.6), "A-Few-Moments-Later.mp4": (0, 1.85),
-      "Gajab-bejjati-hai-yaar.mp4": (0, 2.5), "Arey-Maiya-Wo-Kaa-Dekh-Liyo.mp4": (0, 2.4),
-      "Kya-Baat-Kar-Raha-Hai.mp4": (0, 2.5), "Are-Bete-Tujhe-Thakan-Nahi-Lag-Rahi-Kya.mp4": (0, 3.2),
-      "Are-you-comedy-me.mp4": (1.7, 3.4), "Kya-Baat-Hai-Sir.mp4": (0, 2.3), "Angry-Grandpa-Shouts-OH-HELL-NAH.mp4": (2.9, 4.1),
-      "Aaye-Haye-Itna-Sukoon.mp4": (0, 3.1), "Not-Bad-Not-Bad-Now-You.mp4": (0, 2.3), "Bahut-tez-ho-rahe-ho-saalo.mp4": (0.5, 3.7),
-      "Ghajini-Forgetting.mp4": (0, 2.2), "Oh-Bhai-Maaro-Mujhe-Maaro.mp4": (0, 2.7), "Main-kya-karu-fir-job-chod-du.mp4": (0, 1.5),
-      "Ye-badhiya-tha-guru.mp4": (0, 1.5), "hehehe-zakir-khan-funny-laugh.mp4": (1.5, 3.6), "two-indian-uncles-laughing.mp4": (0, 2.3),
-      "Crowd-Clapping-meme-video.mp4": (0, 2.4), "abhishek-upmanyu-aa-gaya-swaad.mp4": (2.4, 6.0), "kid-laughing-in-a-car.mp4": (0, 2.0),
-      "Ek-Dum-Inhone-Waqt-Badal-Diya-Jazbaat-Badal-Diye-Zindagi-Badal-Di.mp4": (0, 4.0), "ruko-jara-sabar-karo.mp4": (0, 2.7),
-      "Abe-Jaldi-Bol-Kal-Subah-Panvel-Nikalna-Hai.mp4": (0, 2.45), "Oh-God-Ek-Baar-Dila-De.mp4": (0, 3.0),
-      "Kaisa-laga-mera-majak.mp4": (0, 1.5), "yeah-boi.mp4": (0, 1.6), "Baat-to-sahi-hai.mp4": (0, 1.4),
-      "Bade-Harami-Ho-Beta.mp4": (0, 1.4), "Explosion.mp4": (0, 2.0), "Hey-I-have-seen-this-one-this-is-a-classic.mp4": (1.6, 4.3),
-      "Directed-by-Robert-B.-Weide.mp4": (0, 3.2), "Salman-Khan-Laughing.mp4": (0, 2.4), "streamer-Mutahar-laughing.mp4": (0, 2.6),
-      "akshay-kumar-slapping-rajpal-yadav.mp4": (0.6, 2.6), "uday-shetty-laughing-at-majnu.mp4": (0, 2.3),
-      "Samajh-Rahe-Ho-Harsh-Beniwal.mp4": (0, 2.7), "Womenmemetemplate.mp4": (0, 2.0), "james-mcavoy-laughing-in-toilet.mp4": (0, 2.5),
-      "Boy-Drinking-Tea-And-Laughing.mp4": (0, 2.6), "Pedro-Pascal-Laughing-Then-Crying.mp4": (0, 3.3),
-      "guy-singing-laughing.mp4": (0, 2.5), "amit-shah-laughing-at-parliament.mp4": (0, 2.4),
-      "pankaj-tripathi-music-video-meme-template.mp4": (0, 1.6)}
+# ───────────── reaction clips: file in "indian memes/" -> (start, end) window to play, in seconds ─────────────
+# Neutral examples. Register your own clips with the asset-library skill (or in assets_local.py).
+MW = {"a_few_moments_later.mp4": (0, 1.85), "reaction_laugh.mp4": (0, 2.0), "reaction_shock.mp4": (0, 1.5)}
 
 # VEC overlays: name -> (file, key, start, dur)   key: "green" chroma | "luma" (white art on black)
 VECF = {
@@ -78,6 +63,16 @@ TRANS = {"ink": ("INK transition/Ink Transition 1080p 01.mp4", "mask", 2.0),
          "tear2": ("Paper Tear Overlays/PaperRip9LeftToRight.mp4", "mask", 1.3),
          "flash": ("Transition/1.mp4", "screen", 1.0), "flash2": ("Transition/2.mp4", "screen", 1.0),
          "burn": ("Transition/Overlay 4K film-burn-transition-SOUND-EFFECTS.mp4", "screen", 1.0)}
+
+# ── your own tables: put MW / VECF / TRANS / LOGO / AFML_CLIP in assets_local.py next to this file (git-ignored) ──
+LOGO = os.path.join(VEC, "Flags", "logo.png")
+AFML_CLIP = "a_few_moments_later.mp4"
+try:
+    import assets_local as _L
+    MW = getattr(_L, "MW", MW); VECF = getattr(_L, "VECF", VECF); TRANS = getattr(_L, "TRANS", TRANS)
+    LOGO = getattr(_L, "LOGO", LOGO); AFML_CLIP = getattr(_L, "AFML_CLIP", AFML_CLIP)
+except ImportError:
+    pass
 
 # ───────────── blocks ─────────────
 _VAD = {}
@@ -310,7 +305,7 @@ def card_png(text, style):
         for ln in lines:
             w = d.textlength(ln, font=f); d.text(((W - w) / 2, y), ln, font=f, fill=(255, 255, 255)); y += 120
     elif style == "title":
-        logo = Image.open(os.path.join(VEC, "Flags", "wwm logo.png")).convert("RGBA"); logo.thumbnail((1100, 420))
+        logo = Image.open(LOGO).convert("RGBA"); logo.thumbnail((1100, 420))
         im.paste(logo, ((W - logo.width) // 2, 250), logo)
         f2 = font("segoeuib.ttf", 58); s = text.split(chr(10))[-1]; w = d.textlength(s, font=f2)
         d.text(((W - w) / 2, 250 + logo.height + 60), s, font=f2, fill=(232, 205, 140))
@@ -318,7 +313,7 @@ def card_png(text, style):
 
 def static_gfx():
     os.makedirs(GFX, exist_ok=True)
-    logo = Image.open(os.path.join(VEC, "Flags", "wwm logo.png")).convert("RGBA"); logo.thumbnail((980, 400))
+    logo = Image.open(LOGO).convert("RGBA"); logo.thumbnail((980, 400))
     logo.save(os.path.join(GFX, "logo.png"))
     # PIP frame (white border + soft shadow) is drawn per meme in ffmpeg via pad; nothing static needed
     im = Image.new("RGBA", (900, 150), (0, 0, 0, 0)); d = ImageDraw.Draw(im)

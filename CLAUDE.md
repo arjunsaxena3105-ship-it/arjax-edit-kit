@@ -12,8 +12,7 @@ Python + ffmpeg engine. The edit list (`edl.py`) is the timeline; you write it, 
    - `episode-edit` — raw recording → finished episode (also revision notes)
    - `episode-qc` — mandatory self-check before every handoff
    - `episode-shorts` — vertical Shorts + upload report
-   - `asset-library` — register the user's memes, SFX, overlays, music
-   - `clips-studio-setup` — optional automatic clip finder (separate open-source project)
+   - `asset-library` — register the user's own clips, SFX, overlays, music (into the git-ignored `assets_local.py`)
 
 ## Rules
 
@@ -24,6 +23,6 @@ Python + ffmpeg engine. The edit list (`edl.py`) is the timeline; you write it, 
 - Captions, memes, SFX and bleeps land on the spoken delivery, never before it: take times from
   `work/trA/words.json` via `tools/bin/words_lookup.py`.
 - Keep dialogue whole; trim only dead air.
-- Never commit media (raw recordings, renders, memes, SFX, music). `.gitignore` blocks them; do not override it.
+- Never commit media (raw recordings, renders, clips, SFX, music) or `assets_local.py`. `.gitignore` blocks them; do not override it.
 - Never upload or post anything; publishing is the creator's decision.
 - Run the QC checklist and look at frames before saying an edit is done. Report what you could not verify.

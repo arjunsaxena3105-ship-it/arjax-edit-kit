@@ -1,17 +1,17 @@
 # VEC ASSETS/
 
-Visual effects and extras. Nothing here is committed to git. Expected sub-folders:
+Your overlays, transitions, UI sounds, music and logo. Nothing here is committed to git. Sub-folders:
 
 ```
-Arrows/              hand-drawn arrows/circles (white on black) + green-screen dot arrows
-Green screen/        hands (slap, peace, point, thumb, clap...), loading spinner, like button, money rain
-INK transition/      ink-bleed mattes (1080p)
+Arrows/              arrows / circles (white on black or green-screen)
+Green screen/        hand gestures, loading spinner, like button...
+INK transition/      ink-bleed mattes
 Paper Tear Overlays/ paper-rip mattes
-Transition/          flashes and a film-burn overlay
+Transition/          flashes, film burn
 sound effect/        UI sounds: whoosh, pop, shutter, riser, glitch, click, typing...
-Music/               background music beds (no-copyright / licensed)
-Flags/wwm logo.png   the game logo for the title card (replace with yours)
+Music/               background music you have the rights to
+Flags/logo.png       your logo for the title card
 ```
 
-Exact file names: [docs/ASSETS.md](../docs/ASSETS.md). Any free green-screen / transition pack works; the
-`asset-library` skill remaps the engine to whatever files you have.
+Any overlay pack you are licensed to use works: the `asset-library` skill maps your files to the engine's slots.
+See [docs/ASSETS.md](../docs/ASSETS.md).

@@ -16,8 +16,8 @@ Episode N/shorts/  ← copy tools/editing/ep3_engine/shorts3.py, shorts_list3.py
 
 `shorts3.py` imports the episode engine from `Episode N/edit/` and reads bleeps from
 `Episode N/work/bleeps_final.json` (write the episode's `BLEEPS` there as JSON: `{"A": [[s, e], ...]}`).
-`shorts_list3.py` holds EP3's list as the example and expects sources `A` and `B`; change `"AB"` to the
-sources this episode has. Check `audio_maps.py` matches the SFX names in the episode's `audio.py`.
+`shorts_list3.py` is a template with one placeholder Short for source `A`; replace it with this episode's
+moments (add sources in its `for s in "A"` line if the episode has more than one recording). Check `audio_maps.py` matches the SFX names in the episode's `audio.py`.
 
 ## Pick the moments
 

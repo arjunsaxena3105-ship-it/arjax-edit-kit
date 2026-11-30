@@ -37,8 +37,8 @@ VEC ASSETS/**
 /episodes/*
 !/episodes/README.md
 
-# Clips Studio is cloned separately (its own git repo, AGPL)
-/clips-studio/
+# Your private asset tables (real file names of your library)
+assets_local.py
 
 # OS / editor
 .DS_Store

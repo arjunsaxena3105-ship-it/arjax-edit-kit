@@ -16,7 +16,7 @@ Claude runs this against every episode and Short before calling it done. Each po
 8. **Story context.** Show how a situation started before its payoff; don't over-cut entrances and rescues.
 9. **Captions match the actual words.** Whisper mishears Hinglish ("bhai bhai" → "boy boy"); check by ear. No
    emoji or █ in captions; use `#` for censored letters.
-10. **Recurring elements present:** drum hit on every c*tiyapa card, logo pop + anime wow in the intro, WOAH
+10. **Recurring elements present:** drum hit on every chapter card, logo pop + anime wow in the intro, WOAH
     counter, text + SFX on named moves and bosses, text on every teaser beat, B&W + zoom + SFX on every punchline.
 11. **Before delivery:**
     - grab frames at every edited spot (`sheets.py` / QC contact sheets) and look at them

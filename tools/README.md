@@ -6,9 +6,8 @@ tools/
 ├─ models/               downloaded by setup.ps1 (Whisper large-v3-turbo, Kim_Vocal_2.onnx)
 ├─ bin/                  command-line tools (below)
 └─ editing/
-   ├─ episode_engine/    latest engine (EP4): copy into Episode N/edit/ for every new episode
-   ├─ ep3_engine/        EP3 engine + the Shorts renderer (shorts3.py) + qc_sheets.py
-   └─ ep2_engine/        first engine (kept for reference)
+   ├─ episode_engine/    edit engine + edit-list template: copy into Episode N/edit/ for every new episode
+   └─ ep3_engine/        Shorts renderer (shorts3.py, shorts_list3.py template, audio_maps.py) + qc_sheets.py
 ```
 
 Run everything with `tools\venv\Scripts\python <script> <args>`.

@@ -1,45 +1,56 @@
 ---
 name: asset-library
-description: Add or remap the kit's media library - reaction meme clips, meme SFX, Mixkit SFX, green-screen / transition overlays, music, logo - so the engine can use them. Use when someone adds new memes or sounds, says assets are missing, wants to use their own overlay pack, or check_assets.py reports missing files.
+description: Register the creator's own media with the kit's engine - reaction clips, sound effects, green-screen / transition overlays, music, logo - so edits can use them. Use when someone adds new clips or sounds, says assets are missing, wants to use an overlay pack they downloaded, or check_assets.py reports missing files.
 ---
 
 # Asset library
 
-The engine looks up media through tables in the episode's `edit/` folder (or `tools/editing/episode_engine/`
-for the template). Nothing outside these tables is used.
+The kit ships with **no media**. Everything here is the user's own files. Read `docs/ASSETS.md`
+for what each folder is for and where to get files safely.
+
+The engine only uses media listed in these tables, in the episode's `edit/` folder (or
+`tools/editing/episode_engine/` for the template):
 
 | What | Folder | Table |
 |---|---|---|
-| reaction memes | `indian memes/` | `MW` in `engine.py`: `"file.mp4": (start, end)` catchphrase window in seconds |
-| meme SFX | `sfx/` (flat) | `SFX` in `audio.py`: `"short": "file_without_.mp3"` |
-| Mixkit SFX | `sfx/<category>/` | `MK` in `audio.py`, indexed in `sfx/LIBRARY.md`; used as `mkNNNN` |
+| reaction clips | `indian memes/` (folder name is fixed; any language works) | `MW` in `engine.py`: `"file.mp4": (start, end)` window in seconds |
+| sound effects | `sfx/` | `SFX` in `audio.py`: `"shortname": "file_without_.mp3"` |
 | overlays | `VEC ASSETS/` | `VECF` in `engine.py`: `name: (path, "green"|"luma", start, dur)` |
 | transitions | `VEC ASSETS/` | `TRANS` in `engine.py`: `name: (path, "mask"|"screen", speed)` |
 | UI sounds | `VEC ASSETS/sound effect/` | `VSFX_F` in `audio.py` |
 | music | `VEC ASSETS/Music/` | `MUSIC` in `edl.py` |
-| logo | `VEC ASSETS/Flags/wwm logo.png` | `static_gfx()` in `engine.py` |
+| logo | `VEC ASSETS/Flags/` | `static_gfx()` in `engine.py` (point it at the user's logo file) |
 
-## New meme clips
+## Register new reaction clips
 
-1. Put them in `indian memes/`.
-2. `tools\venv\Scripts\python tools\bin\meme_punchlines.py "indian memes" --out work/memes.json` finds where each
-   catchphrase is spoken.
-3. Add each to `MW` with a window that covers the catchphrase only (start a hair before the first word, end
-   just after the last). Watch a frame or two if the clip has a visual gag.
+1. The user puts them in `indian memes/`.
+2. `tools\venv\Scripts\python tools\bin\meme_punchlines.py "indian memes" --out work/memes.json` finds where the
+   spoken line in each clip is.
+3. Add each to `MW` with a window that covers just the line (start a hair before the first word, end just after
+   the last). Look at a frame or two if the clip's joke is visual.
 
-## New SFX
+Write the user's real tables into `assets_local.py` next to `engine.py` (git-ignored; it overrides the neutral
+examples), never into the public engine files.
 
-Mixkit: add the line to `sfx/LIBRARY.md` (`category/Name_mkID.mp3`), run `scripts/fetch_mixkit_sfx.py`, add to `MK`.
-Others: save as `sfx/NN_Name.mp3` and add a short name to `SFX`. Check loudness with
-`tools/bin/audio_stats.py` and set a sensible default gain in the edit list (most meme SFX sit at −10 to −14 dB).
+## Register new sound effects
 
-## Using someone else's overlay pack
+Save as `sfx/NN_Name.mp3` (e.g. `sfx/01_Boom.mp3`) and add a short name to `SFX` (e.g. `"boom": "01_Boom"`).
+Check loudness with `tools/bin/audio_stats.py` and set a sensible default gain in the edit list (most short
+SFX sit around −10 to −14 dB).
+
+## Use an overlay pack the user downloaded
 
 Do not rename their files by hand. List what they have, pick the closest match for each `VECF` / `TRANS` entry
-(green hand gestures, arrows, loading spinner, ink / paper-tear mattes, flash, film burn), and update the paths.
-Test one: `python run.py <segment index>` on a block that uses it and look at a frame.
+(hand gestures, arrows, loading spinner, ink / paper-tear mattes, flash, film burn), and update the paths.
+Remove entries they have nothing for, and don't use those names in the edit list. Test one:
+`python run.py <segment index>` on a block that uses it and look at a frame.
 
-Always finish with `scripts/check_assets.py` and tell the user what is still missing.
+## Finish
 
-Licences: never commit media to git (the `.gitignore` blocks it). Mixkit files are free to use in videos but
-must not be re-shared as a pack.
+Run `scripts/check_assets.py` and tell the user what is registered and what is still missing.
+
+## Rights
+
+Only register files the user made, bought or downloaded under a licence that allows use in videos (and
+monetised videos, if their channel is monetised). If they are unsure where a file came from, say so and suggest
+a replacement. Never commit media to git (the kit's `.gitignore` blocks it) and never re-share packs.

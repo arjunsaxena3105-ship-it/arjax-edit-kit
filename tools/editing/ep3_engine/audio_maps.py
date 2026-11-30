@@ -1,21 +1,12 @@
-SFX = {"violin": "29_Tiny_Sad_Violin", "scratch": "43_Record_Scratch_Freeze", "winerr": "12_Windows_Error_Crash",
-       "yeet": "18_YEET_Throw_Swoosh", "hit": "41_Dramatic_Shocked_Hit", "oof": "14_Roblox_Death_Oof",
-       "awww": "44_Crowd_Disappointed_Awwww", "what": "06_Confused_Reverb_What", "boom": "36_Tactical_Explosion",
-       "bonk": "13_Cartoon_Bonk_Doge", "xfiles": "37_Illuminati_X_Files_Whistle", "huh": "20_Confused_Cat_HUH",
-       "jump": "33_Super_Mario_Jump", "slap": "25_Crisp_Face_Slap", "tada": "45_Victory_Tadaaaaa",
-       "sus": "24_The_Rock_Sus_Eyebrow", "kaching": "42_Cash_Register_Ka_Ching", "kawaii": "11_Anime_Kawaii_Wow",
-       "bruh": "03_Bruh_Sound_Effect", "boing": "27_Cartoon_Spring_Boing", "xp": "39_Windows_XP_Shutdown",
-       "crickets": "10_Crickets_Awkward_Silence", "badum": "09_Ba_Dum_Tss_Punchline", "run": "07_Run_Dramatic_Drop",
-       "kill": "16_Among_Us_Imposter_Kill", "trombone": "28_Sad_Trombone_Womp_Womp", "faah": "30_Faahhhh_Funny_Scream",
-       "running": "08_Why_Are_You_Running", "damage": "02_Emotional_Damage_Auughhh", "boom2": "01_Vine_Boom",
-       "rizz": "04_Rizz_Bass_Drop", "bong": "05_Taco_Bell_Bong", "nani": "15_Omae_Wa_Mou_Shindeiru_NANI",
-       "horn": "17_MLG_Air_Horn_Blasts", "yeehaw": "19_Yeehaw_Cowboy_Shout", "thug": "21_Thug_Life_Snoop_Drop",
-       "titanic": "22_Terrible_Recorder_Titanic", "troll": "23_Trollface_Laugh_Song", "fart": "31_Reverb_Wet_Fart",
-       "duck": "32_Squeaky_Rubber_Duck", "ohno": "34_Oh_No_No_No_Laugh", "goofy": "35_Goofy_Cartoon_Laugh",
-       "coda": "38_Evil_Morty_Damaged_Coda", "WHAT": "40_WHAT_Loud_Shock"}
-VSFX_F = {"whoosh": "fast-whoosh-118248.mp3", "woosh": "woosh-sound-effect.mp3", "pop": "pop-up-something-160353.mp3",
-          "pop2": "pop_7e9Is8L.mp3", "shutter": "Cam shutter 1.wav", "flashsnd": "camera shot flash 2.wav",
-          "riser": "Riser 1.wav", "glitch": "Glitch Sound Effect.mp3", "click": "mouse-click-sound.mp3",
-          "typing": "keyboard-typing-5997.mp3", "knock": "crazy-realistic-knocking-sound-troll-twitch-streamers_small.mp3",
-          "trans": "transition-base-121422.mp3", "vboom": "vine-boom.mp3", "gears": "Gears 1.wav"}
-
+# sound effects: short name -> file in sfx/ (without .mp3). Neutral examples; register your own (see docs/ASSETS.md).
+SFX = {"boom": "01_Boom", "scratch": "02_Record_Scratch", "badum": "03_Drum_Sting", "run": "04_Run_Riser",
+       "fail": "05_Fail", "bonk": "06_Bonk", "aww": "07_Crowd_Aww", "wow": "08_Wow", "boing": "09_Boing",
+       "tada": "10_Tada", "laugh": "11_Laugh", "crickets": "12_Crickets"}
+VSFX_F = {"whoosh": "whoosh.mp3", "woosh": "woosh_soft.mp3", "pop": "pop.mp3", "flashsnd": "camera_flash.wav",
+          "trans": "transition.mp3", "shutter": "shutter.wav", "riser": "riser.wav", "glitch": "glitch.mp3",
+          "click": "click.mp3", "typing": "typing.mp3"}
+try:   # your own tables from assets_local.py (git-ignored), if present
+    import assets_local as _L
+    SFX = getattr(_L, "SFX", SFX); VSFX_F = getattr(_L, "VSFX_F", VSFX_F); MK = getattr(_L, "MK", MK)
+except ImportError:
+    pass
