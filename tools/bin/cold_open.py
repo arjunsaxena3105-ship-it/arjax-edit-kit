@@ -10,6 +10,7 @@ Scores every window of --len seconds on:
   words    reaction words in the transcript (bhai, what, nahi, wait, oh, haha, ?!), if --words is given
 Prints the top windows (non-overlapping) with their transcript, best first.
 """
+import sys as _s; _s.stdout.reconfigure(encoding="utf-8", errors="replace")
 import sys, json, re
 import numpy as np
 from _common import load_audio

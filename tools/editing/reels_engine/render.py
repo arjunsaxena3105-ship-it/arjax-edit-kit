@@ -45,7 +45,7 @@ def geom(s, d):
     p = f"min(t/{d:.4f},1)"; e = f"({p}*{p}*(3-2*{p}))"; Z = f"({z0}+({z1}-{z0})*{e})"
     xs = f"+{sh}*sin(t*61)*exp(-t*5)" if sh else ""; ys = f"+{sh}*cos(t*47)*exp(-t*5)" if sh else ""
     return ",".join([
-        f"crop={edl.CROP}", getattr(edl, "DENOISE", "hqdn3d=3:3:6:6"), f"scale={W}:{H}:flags=lanczos", f"fps={FPS}",
+        f"crop={s.get('crop', edl.CROP)}", getattr(edl, "DENOISE", "hqdn3d=3:3:6:6"), f"scale={W}:{H}:flags=lanczos", f"fps={FPS}",
         f"scale=w='2*trunc({W}*{Z}/2+0.5)':h='2*trunc({H}*{Z}/2+0.5)':eval=frame:flags=bicubic",
         f"crop={W}:{H}:'max(0,min(iw-{W},(iw-{W})*{fx}{xs}))':'max(0,min(ih-{H},(ih-{H})*{fy}{ys}))'"])
 
@@ -96,7 +96,15 @@ def render_shot(i):
     s = edl.SHOTS[i]; d = s["b"] - s["a"]; out = os.path.join(WORK, f"shot{i:02d}.mp4")
     wb = s.get("wb") or (skin_balance(s, d) if getattr(edl, "AUTO_WB", False) else "null")   # "wb" = manual override
     print(f"shot{i:02d} {wb}", flush=True)
-    ins = ["-ss", f"{s['a']:.3f}", "-i", edl.SRC]; fc = [f"[0:v]{geom(s, d)},{wb}[g]"]; k = 0
+    ins = ["-ss", f"{s['a']:.3f}", "-i", edl.SRC]; k = 0
+    if s.get("fit", getattr(edl, "FIT", False)):   # 16:9 source shown whole, centred on a blurred 9:16 fill
+        z0, z1 = s.get("z", (1.0, 1.0)); p = f"min(t/{d:.4f},1)"; Z = f"({z0}+({z1}-{z0})*({p}*{p}*(3-2*{p})))"
+        fc = [f"[0:v]{getattr(edl, 'DENOISE', 'hqdn3d=1:1:2:2')},fps={FPS},{wb},split[fa][fb]",
+              f"[fb]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=28:2,eq=brightness=-0.13:saturation=0.85[bgv]",
+              f"[fa]scale=w='2*trunc({W}*{Z}/2)':h='2*trunc({W}*9/16*{Z}/2)':eval=frame:flags=lanczos,crop='min(iw,{W})':ih[fgv]",
+              "[bgv][fgv]overlay=x='(W-w)/2':y='(H-h)/2'[g]"]
+    else:
+        fc = [f"[0:v]{geom(s, d)},{wb}[g]"]
     key = getattr(edl, "KEY", None)
     if key:     # virtual key light: lifted copy of the frame blended in through a soft face-shaped mask
         ins += ["-loop", "1", "-i", make_key()]; k += 1
@@ -193,7 +201,7 @@ def font(name, size):
         _fc[k] = ImageFont.truetype(os.path.join(FD, f), size)
     return _fc[k]
 
-def is_emo(c): return ord(c) >= 0x2600 and not (0x2190 <= ord(c) <= 0x21FF)
+def is_emo(c): return (ord(c) >= 0x2600 or 0x231A <= ord(c) <= 0x23FF) and not (0x2190 <= ord(c) <= 0x21FF)
 def runs(text):
     out = []
     for c in text:
@@ -246,10 +254,17 @@ def wrap(text, f, maxw):
 # ---------------- captions ----------------
 WORDS = json.load(open(edl.WORDS, encoding="utf-8"))
 CAPS = []
+def _cap_start(c): return O(c[0]) if isinstance(c[0], float) else O(WORDS[c[0]][0])
 for n, (i0, i1, text) in enumerate(edl.CAPS):
-    toks = text.split(); idx = list(range(i0, i1 + 1))
+    toks = text.split()
+    if isinstance(i0, float):     # timed caption (src seconds): words spread evenly over the span
+        st, en_ = O(i0), O(i1)
+        if n + 1 < len(edl.CAPS): en_ = min(en_ + 0.25, _cap_start(edl.CAPS[n + 1]))
+        CAPS.append(dict(st=st, en=min(en_, BODY), toks=toks, wt=[st + (O(i1) - st) * k / len(toks) for k in range(len(toks))]))
+        continue
+    idx = list(range(i0, i1 + 1))
     st = O(WORDS[i0][0]); en_ = O(WORDS[i1][1]) + 0.35
-    if n + 1 < len(edl.CAPS): en_ = min(en_, O(WORDS[edl.CAPS[n + 1][0]][0]))
+    if n + 1 < len(edl.CAPS): en_ = min(en_, _cap_start(edl.CAPS[n + 1]))
     if len(toks) == len(idx): wt = [O(WORDS[i][0]) for i in idx]
     else: wt = [st + (O(WORDS[i1][1]) - st) * k / len(toks) for k in range(len(toks))]
     CAPS.append(dict(st=st, en=min(en_, BODY), toks=toks, wt=wt))
@@ -264,9 +279,10 @@ def cap_img(c, active):
     # keyword spans: *a b* style
     kw, inkw = [], False
     for w in c["toks"]:
-        s = w.startswith("*"); e = w.endswith("*") and len(w) > 1
+        core = w.strip(",.?!:;")
+        s = core.startswith("*"); e = core.endswith("*") and len(core) > 1
         kw.append(inkw or s); inkw = (inkw or s) and not e
-    ws = [w.strip("*").upper() for w in c["toks"]]
+    ws = [w.replace("*", "").upper() for w in c["toks"]]
     lens = [rich_len(w, f) for w in ws]
     lines, cur, cw = [], [], 0
     for k, L in enumerate(lens):

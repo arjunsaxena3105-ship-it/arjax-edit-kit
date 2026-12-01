@@ -72,6 +72,8 @@ opens what your edit actually uses. Your real file names go in a private, git-ig
 ## What Claude does for you
 
 - **Sets everything up** — venv, models, GPU check, asset report (`kit-setup`).
+- **Voiceovers with emotion** (`voiceover`): your own cloned voice (or a stock one) in Hindi / Hinglish /
+  English and 20+ languages, per-line emotion, best-take picking, caption timings. Local GPU, no subscription.
 - **Edits reels / shorts** (`reel-edit`): crops to 9:16, trims dead air, transcribes, writes word-by-word
   captions, jump zooms, popup cards from your screenshots, SFX on every beat, music bed, CTA end card, QC stills.
 - **Edits full episodes** (`episode-edit`): separates voice from game audio, transcribes (Hindi / Hinglish / English),
@@ -101,7 +103,7 @@ The QC rules it checks against are in [docs/QC_CHECKLIST.md](docs/QC_CHECKLIST.m
 ```
 arjax-edit-kit/
 ├─ README.md  CLAUDE.md  setup.ps1
-├─ .claude/skills/        kit-setup, reel-edit, episode-edit, episode-qc, episode-shorts, asset-library
+├─ .claude/skills/        kit-setup, reel-edit, voiceover, episode-edit, episode-qc, episode-shorts, asset-library
 ├─ docs/                  STYLE.md, PLAYBOOK.md (retention + money), QC_CHECKLIST.md, ENGINE.md (how the engine + edit list work), ASSETS.md (add your own media)
 ├─ scripts/               check_assets.py
 ├─ tools/
@@ -141,6 +143,8 @@ Full details and the edit-list vocabulary: [docs/ENGINE.md](docs/ENGINE.md).
 
 ## Changelog
 
+- **2026-12-01** `voiceover` skill + `tools/bin/voice.py` + `tools/setup_voice.ps1` (cloned voice with emotion, Chatterbox);
+  reels engine: fit layout for gameplay, per-shot crop, timed captions, emoji / keyword fixes; gameplay Shorts example.
 - **2026-12-01** Retention playbook (`docs/PLAYBOOK.md`: formats, cold open, speed ramps + beat sync, callouts,
   sound design, meme restraint, copyright / 18+ rules, 30-day roadmap, 5 ways to earn) applied by every skill;
   new tools `cold_open.py`, `beats.py`, `retention_qc.py`; QC checklist items 13-15.

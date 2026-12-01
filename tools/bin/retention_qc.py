@@ -10,6 +10,7 @@ Checks (thresholds by --kind; short = Reels / Shorts / TikTok, long = YouTube ep
   memes       if --memes N is given: N per minute against the house range (STYLE.md wins over defaults)
 Prints PASS / WARN per check. Exit code 1 when a hard check fails (hook, loudness, length).
 """
+import sys as _s; _s.stdout.reconfigure(encoding="utf-8", errors="replace")
 import sys, re, subprocess
 
 arg = lambda k, d=None: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d

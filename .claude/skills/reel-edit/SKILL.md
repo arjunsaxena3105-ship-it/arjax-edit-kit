@@ -26,6 +26,7 @@ reveal on a hit.
 | footage | engine | folder |
 |---|---|---|
 | one talking-head take (+ screenshots / screen recordings as popups) | `tools/editing/reels_engine/render.py` + `edl.py` | `Reel N/edit/` |
+| gameplay / 16:9 footage → Shorts (cold open, captions, fit or crop) | `reels_engine/render.py` + `reels_engine/gameplay_short/` example | `Episode N/shorts/edit/` |
 | many short clips cut to music (vlog, gym, travel) | `tools/editing/reels_engine/montage/render.py` + your `edl.py` | `Reel N/edit/` |
 
 Copy the engine into `Reel N/edit/`; never edit the template for one reel.
@@ -76,3 +77,7 @@ Text-only revisions: `render.py --skip-shots`.
 
 Give the path, length, what is on screen when, and what you could not check (e.g. the reference reels if
 they were behind a login). Never upload or post.
+
+## Voice
+
+No recording? Use the `voiceover` skill (cloned voice of the creator, with consent, or a stock voice) and build the reel on the VO.

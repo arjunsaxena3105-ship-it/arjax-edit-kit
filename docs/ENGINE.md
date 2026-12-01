@@ -127,6 +127,11 @@ light), then `LOOK` (contrast curve, vibrance, CAS sharpening, vignette). Per sh
 **Music from a reference**: separate the reference reel with `tools/bin/separate_voice.py`, use its `game48k.wav`
 as `MUSIC.file`, and line its hit up with your hook using `parts`.
 
+**Fit layout** (`FIT = True` or per shot `fit=True`): the whole 16:9 frame centred on a blurred 9:16 fill, for
+gameplay and cinematics; per-shot `crop=` picks a different slice of the source instead. Timed captions:
+`CAPS` entries can be `(start_s, end_s, "text")` instead of word indices (for VO from `voice.py` or mixed-script
+transcripts). Example gameplay Shorts: `tools/editing/reels_engine/gameplay_short/`.
+
 **Split layout**: shots with `split=True` move the face into the bottom panel (below `SPLIT_Y`, crop from
 `SPLIT_FACE_Y`) over a GitHub-dark backdrop (or `SPLIT_BG` image), so cards never cover the face; captions move
 to `SPLIT_CAP_Y`. Any card takes `scale`.

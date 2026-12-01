@@ -12,6 +12,7 @@ Reels / Shorts / TikToks and long YouTube episodes with Python + ffmpeg engines.
 3. Use the skills in `.claude/skills/`:
    - `kit-setup` — first-time install
    - `reel-edit` — raw clip(s) → finished 9:16 reel / short (also revision notes)
+   - `voiceover` — narration with emotion in a cloned or stock voice (Chatterbox, local GPU)
    - `episode-edit` — raw recording → finished episode (also revision notes)
    - `episode-qc` — mandatory self-check before every handoff
    - `episode-shorts` — vertical Shorts + upload report

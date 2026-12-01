@@ -38,6 +38,10 @@ VEC ASSETS/**
 /episodes/*
 !/episodes/README.md
 
+# Voice samples / clones and the voice venv
+/voice/
+tools/voice-venv/
+
 # Your private asset tables (real file names of your library)
 assets_local.py
 

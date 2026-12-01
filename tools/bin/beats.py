@@ -5,6 +5,7 @@ Prints tempo, the first beat, the strongest hits (drops), and writes {"bpm", "be
 --snap prints the nearest beat for each given time (track time), to move a cut onto the beat.
 In an edit list, put cuts on beats (or every 2nd / 4th beat) and the biggest visual moment on a hit.
 """
+import sys as _s; _s.stdout.reconfigure(encoding="utf-8", errors="replace")
 import sys, json
 import numpy as np
 from _common import load_audio
