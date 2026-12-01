@@ -58,3 +58,11 @@ then hand over: path, runtime, loudness, a short list of what is where, and anyt
 
 Use `python where.py 12:34 15:02` to map the creator's timestamps back to source blocks and words, change
 `edl.py`, re-render, QC again, and report each note as fixed or not.
+
+## Retention pass (every episode, docs/PLAYBOOK.md)
+
+- Teaser = cold open: pick beats with `tools/bin/cold_open.py <raw> --words work/trA/words.json`, best first.
+- Speed up travel / loading / grinding (with the run SFX); slow into the big moment.
+- Music beds: run `tools/bin/beats.py` and land act changes and big moments on hits.
+- Callouts (punch zoom, arrow, label) on details viewers would miss.
+- After assembling: `tools/bin/retention_qc.py <final> --kind long`; fix dead stretches over 12 s.

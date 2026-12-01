@@ -14,6 +14,13 @@ Find (or ask only for what's missing): the raw clip(s), the goal of the reel (se
 Reference links that need a login (Instagram) can't be opened: ask the user to drop the reference file in
 `Reel N/reference/`, or work from their description. Analyse a local reference with `tools/bin/match_reference.py`.
 
+## 0.5 Format and hook (docs/PLAYBOOK.md)
+
+Name the format (funny moments / tutorial / comparison / challenge / cinematic) at the top of `edl.py` and edit to
+its focus. Run `tools/bin/cold_open.py <raw> --words work/words.json` and open on the strongest moment (or the
+boldest line). With music, run `tools/bin/beats.py <music>` and put cuts / card entries on beats and the hook or
+reveal on a hit.
+
 ## 1. Pick the engine
 
 | footage | engine | folder |
@@ -60,6 +67,7 @@ Copy the engine into `Reel N/edit/`; never edit the template for one reel.
 ..\..\tools\venv\Scripts\python render.py          # shots + audio + overlay pass, ~20 s for 45 s
 ..\..\tools\venv\Scripts\python render.py --stills 0.5,4,9.8,...   # look at every card and caption
 ```
+Run `tools/bin/retention_qc.py <Reel.mp4> --kind short` and fix any FAIL.
 Check: captions on the spoken word, no card over the face, nothing past the frame edge, emoji in colour,
 bleeps on the swear word, -14 LUFS / -1.2 dBTP (`tools/bin/audio_stats.py`), length, the end card readable.
 Text-only revisions: `render.py --skip-shots`.

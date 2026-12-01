@@ -5,7 +5,9 @@ Reels / Shorts / TikToks and long YouTube episodes with Python + ffmpeg engines.
 
 ## Before any editing work
 
-1. Read `docs/STYLE.md` (the creator's taste: it wins over your defaults), `docs/QC_CHECKLIST.md`, `docs/ENGINE.md`.
+1. Read `docs/STYLE.md` (the creator's taste: it wins over your defaults), `docs/PLAYBOOK.md` (retention rules applied
+   on every project: format, cold open, beat sync, callouts, sound, meme restraint, copyright), `docs/QC_CHECKLIST.md`,
+   `docs/ENGINE.md`.
 2. If `tools/venv` or `tools/models/whisper-large-v3-turbo` is missing, use the `kit-setup` skill first.
 3. Use the skills in `.claude/skills/`:
    - `kit-setup` — first-time install

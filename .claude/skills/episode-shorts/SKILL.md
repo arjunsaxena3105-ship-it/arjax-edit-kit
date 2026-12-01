@@ -34,3 +34,9 @@ Write them into `shorts_list3.py` as engine blocks, then `python shorts3.py` (or
 QC each Short (`episode-qc` skill: captions, bleeps, length < 60 s), then write `shorts/UPLOAD_REPORT.md`: per Short the
 file, a title (under 60 characters, hook-first), description line, 3–5 hashtags, and a posting order (strongest
 first, one a day). Do not upload anything: posting is the creator's call.
+
+## Retention pass (every Short, docs/PLAYBOOK.md)
+
+- Pick the strongest moments with `tools/bin/cold_open.py`; open on the payoff, then tell it in order.
+- One clear format per Short (funny moment / tip / comparison); one or two meme beats at most.
+- `tools/bin/retention_qc.py <short> --kind short` on each file before the upload report.

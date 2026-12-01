@@ -24,3 +24,10 @@ Claude runs this against every episode and Short before calling it done. Each po
     - confirm every bleep lands on its word (check against voice activity)
     - check that audio and video lengths match
 12. **Shorts:** under 60 s, hook first, headline from frame 1, story in order, payoff replay, end card, upload report.
+13. **Retention QC** (`tools/bin/retention_qc.py <final> --kind short|long`): hook within 1.5 s (short) / 5 s (long),
+    no dead stretch over 4 s (short) / 12 s (long) without a cut, zoom or card, no untrimmed silences,
+    -14 LUFS and true peak <= -1 dBFS, Reels <= 90 s / Shorts <= 60 s. Fix FAILs; explain WARNs in the handoff.
+14. **Format focus delivered:** tutorials have callouts on what to look at; comparisons show both sides with labels;
+    challenges make the stakes felt; funny clips land the beat on the frame.
+15. **Rights and safety:** every music / SFX source is licensed (list them); 18+ visuals blurred or cut; swear words
+    bleeped if the brief asks; game publisher rules respected.

@@ -43,3 +43,14 @@ handing anything over. The creator should only have to flag what slipped through
 - Something new on screen every 2-4 s: screenshots, a page scrolling, terminal, file icons, emoji.
 - SFX on every visual entry, music bed low under the voice, -14 LUFS.
 - CTA twice: a pill mid-video when the value lands, and a 3-4 s end card ("comment KIT and I'll DM it").
+
+## Retention rules (every project, from docs/PLAYBOOK.md)
+
+- Name the format first (funny moments / tutorial / comparison / challenge / cinematic) and edit to its focus.
+- Cold open on the best moment (`tools/bin/cold_open.py`), then rewind.
+- Speed up travel and dead stretches; cuts on the beat, the big moment on a hit (`tools/bin/beats.py`).
+- Punch-ins, arrows and labels on details the viewer would miss (no circles in this house style).
+- Each stretch has a chosen emotion (funny / serious / epic) and music to match; licensed music only.
+- Keep what makes the video different, cut the repetition, never cut the funny bit.
+- Client / general work: about one meme per 1-2 min in long form. This channel's own comedy density above wins
+  for its episodes.

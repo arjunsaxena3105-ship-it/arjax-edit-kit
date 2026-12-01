@@ -27,3 +27,8 @@ write the result of each (pass / fixed / could not check) in your handoff.
 
 Captions that mishear Hinglish, memes cutting into a sentence, missing story context, over-cut entrances. Watch
 the teaser and each act's first and last minute at least.
+
+## Retention QC
+
+Run `tools/bin/retention_qc.py <final> --kind long|short` and include its PASS / WARN / FAIL lines in the report.
+Also check the playbook rules: format focus delivered, music sources licensed, 18+ content handled.

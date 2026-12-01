@@ -102,10 +102,11 @@ The QC rules it checks against are in [docs/QC_CHECKLIST.md](docs/QC_CHECKLIST.m
 arjax-edit-kit/
 ├─ README.md  CLAUDE.md  setup.ps1
 ├─ .claude/skills/        kit-setup, reel-edit, episode-edit, episode-qc, episode-shorts, asset-library
-├─ docs/                  STYLE.md, QC_CHECKLIST.md, ENGINE.md (how the engine + edit list work), ASSETS.md (add your own media)
+├─ docs/                  STYLE.md, PLAYBOOK.md (retention + money), QC_CHECKLIST.md, ENGINE.md (how the engine + edit list work), ASSETS.md (add your own media)
 ├─ scripts/               check_assets.py
 ├─ tools/
-│  ├─ bin/                separate_voice, transcribe, words_lookup, verify_separation, audio_stats, match_reference, meme_punchlines
+│  ├─ bin/                separate_voice, transcribe, words_lookup, verify_separation, audio_stats, match_reference, meme_punchlines,
+│  │                      cold_open (best hook moments), beats (beat grid + hits), retention_qc (hook / pacing / silence / loudness)
 │  ├─ editing/            reels_engine/ (9:16 talking-head + montage/), episode_engine/ (long form), ep3_engine/ (Shorts cutter)
 │  ├─ models/  venv/      created by setup.ps1
 ├─ sfx/  indian memes/  VEC ASSETS/     your media library (git-ignored)
@@ -140,6 +141,9 @@ Full details and the edit-list vocabulary: [docs/ENGINE.md](docs/ENGINE.md).
 
 ## Changelog
 
+- **2026-12-01** Retention playbook (`docs/PLAYBOOK.md`: formats, cold open, speed ramps + beat sync, callouts,
+  sound design, meme restraint, copyright / 18+ rules, 30-day roadmap, 5 ways to earn) applied by every skill;
+  new tools `cold_open.py`, `beats.py`, `retention_qc.py`; QC checklist items 13-15.
 - **2026-12-01** Natural grade is the default (gentle skin white balance + soft key light, no vibrance boost).
 - **2026-12-01** Kinetic titles (letter-by-letter slam + glitch) and side-by-side variants (`--edl edl_v2`).
 - **2026-12-01** Pro colour: per-shot auto white balance from skin, virtual key light, vibrance + CAS sharpening;
