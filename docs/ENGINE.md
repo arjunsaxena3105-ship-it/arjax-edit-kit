@@ -118,6 +118,10 @@ Reel N/
    box, keywords in yellow, pop-in. Cards: back-out pop, fade-out, optional bob.
 
 Times in `edl.py` are source times; `O()` maps them onto the cut timeline, and `("end", x)` addresses the end
-card. Card kinds: `title`, `pill`, `repo`, `terminal`, `folder`, `progress`, `chips`, `badge2`, `emoji`,
+card. **Split layout**: shots with `split=True` move the face into the bottom panel (below `SPLIT_Y`, crop from
+`SPLIT_FACE_Y`) over a GitHub-dark backdrop (or `SPLIT_BG` image), so cards never cover the face; captions move
+to `SPLIT_CAP_Y`. Any card takes `scale`.
+
+Card kinds: `title`, `pill`, `repo`, `terminal`, `folder`, `progress`, `chips`, `badge2`, `emoji`,
 `image` (`path`, `width`, `url` for a browser bar, `label`), `scroll` (tall page capture scrolled over the card's
 life: `view_h`, `s=(from, to)`), `cta` (`word`, `line`, `rows`).

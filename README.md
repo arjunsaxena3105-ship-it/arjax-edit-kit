@@ -140,6 +140,8 @@ Full details and the edit-list vocabulary: [docs/ENGINE.md](docs/ENGINE.md).
 
 ## Changelog
 
+- **2026-12-01** Split layout for reels (graphics panel on a GitHub-dark backdrop above, face below), card `scale`,
+  clearer encoder errors.
 - **2026-12-01** Reels engine (`tools/editing/reels_engine/`): talking-head reels with word-by-word captions,
   jump zooms, popup cards (image / scrolling page / terminal / folder / progress / chips / emoji), CTA end card;
   montage engine for multi-clip reels; `reel-edit` skill; `transcribe.py --roman` for Hinglish captions in

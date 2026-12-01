@@ -41,8 +41,9 @@ Copy the engine into `Reel N/edit/`; never edit the template for one reel.
   `#` for censored letters (and add the word to `BLEEPS`).
 - `CARDS`: something new on screen every 2-4 s. Show what is being said: real screenshots (`image`), a page
   scrolling (`scroll` with `url=`), commands (`terminal`), files (`folder`), work happening (`progress`), lists
-  (`chips`), before/after (`badge2`), reactions (`emoji`). Hook title in the first 3 s (`title`). Keep the face
-  clear: cards sit at y 700-1200, captions at `CAP_Y` 1330.
+  (`chips`), before/after (`badge2`), reactions (`emoji`). Hook title in the first 3 s (`title`). Never put cards
+  on the face: for walkthrough stretches set `split=True` on those shots (cards in the top panel, y 60-790,
+  face below the seam, captions on `SPLIT_CAP_Y`); outside split, cards sit clear of the face.
 - CTA: a `pill` mid-video when the value lands, and an end card (`cta`) with `END_HOLD` 3-4 s.
 - `SFX`: whoosh on every card entry, pop on chips, click on "copy", typing under a terminal, impact on the hook
   and the end card, ding on "done". Gains -6 to -15 dB so the voice always wins.

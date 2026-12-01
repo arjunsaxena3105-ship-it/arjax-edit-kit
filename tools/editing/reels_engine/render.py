@@ -10,7 +10,7 @@ Pipeline: shots (crop 9:16, eased punch-in zooms, grade, shake) -> concat + end-
 """
 import os, sys, json, math, subprocess, importlib
 from concurrent.futures import ThreadPoolExecutor
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 arg = lambda k, d=None: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
@@ -49,10 +49,30 @@ def shot_vf(s, d):
         f"crop={W}:{H}:'max(0,min(iw-{W},(iw-{W})*{fx}{xs}))':'max(0,min(ih-{H},(ih-{H})*{fy}{ys}))'",
         edl.LOOK, "unsharp=5:5:0.55", "format=yuv420p"])
 
+SPLIT_Y = getattr(edl, "SPLIT_Y", 960)        # split layout: graphics panel above, face panel below this line
+
+def make_bg():
+    """GitHub-dark backdrop for the graphics panel: #0d1117, dot grid, soft accent glow."""
+    path = os.path.join(WORK, "bg.png")
+    if getattr(edl, "SPLIT_BG", None): return edl.SPLIT_BG
+    im = Image.new("RGB", (W, H), (13, 17, 23)); d = ImageDraw.Draw(im)
+    for y in range(20, SPLIT_Y, 40):
+        for x in range(20, W, 40): d.ellipse((x - 2, y - 2, x + 2, y + 2), fill=(33, 40, 52))
+    glow = Image.new("RGB", (W, H), (0, 0, 0)); ImageDraw.Draw(glow).ellipse((90, -300, 990, 380), fill=tuple(c // 5 for c in edl.ACCENT))
+    im = ImageChops.add(im, glow.filter(ImageFilter.GaussianBlur(150)))
+    im.save(path); return path
+
 def render_shot(i):
     s = edl.SHOTS[i]; d = s["b"] - s["a"]; out = os.path.join(WORK, f"shot{i:02d}.mp4")
-    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s['a']:.3f}", "-i", edl.SRC, "-t", f"{d:.4f}",
-         "-vf", shot_vf(s, d), "-an", *ENC, "-r", str(FPS), out])
+    if s.get("split"):   # face moves to the bottom panel, the top panel is the backdrop for the cards
+        vf = shot_vf(s, d).replace(",format=yuv420p", "")
+        fc = (f"[0:v]{vf},crop={W}:{H - SPLIT_Y}:0:{s.get('sy', getattr(edl, 'SPLIT_FACE_Y', 240))}[f];"
+              f"[1:v]scale={W}:{H},format=yuv420p,fps={FPS}[bg];[bg][f]overlay=0:{SPLIT_Y}:shortest=1,format=yuv420p")
+        run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s['a']:.3f}", "-i", edl.SRC, "-loop", "1", "-i", make_bg(),
+             "-filter_complex", fc, "-t", f"{d:.4f}", "-an", *ENC, "-r", str(FPS), out])
+    else:
+        run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s['a']:.3f}", "-i", edl.SRC, "-t", f"{d:.4f}",
+             "-vf", shot_vf(s, d), "-an", *ENC, "-r", str(FPS), out])
     return out
 
 def build_video():
@@ -411,23 +431,31 @@ def place(frame, img, cx, top, scale=1.0, alpha=1.0, dy=0):
     if r <= l or b <= t_: return
     frame.alpha_composite(img.crop((l, t_, r, b)), (x + l, y + t_))
 
+SPLITS = [(O(s["a"]), O(s["b"])) for s in edl.SHOTS if s.get("split")]
+def in_split(t): return any(a <= t < b for a, b in SPLITS)
+
 def frame_at(t):
     fr = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    split = in_split(t)
+    if split:   # accent seam between the panels
+        ImageDraw.Draw(fr).rectangle((0, SPLIT_Y - 3, W, SPLIT_Y + 3), fill=ACC + (255,))
     for c in edl.CARDS:
         t0, t1 = O(c["t0"]), min(O(c["t1"]), TOTAL)
         if not (t0 <= t < t1): continue
         lt = t - t0; img = card_img(c, lt)
+        s0 = c.get("scale", 1.0)
         sc = 0.82 + 0.18 * back_out(lt / 0.28); al = min(1.0, lt / 0.12)
         if t1 - t < 0.15 and t1 < TOTAL - 0.01: q = (t1 - t) / 0.15; al *= q; sc *= 0.94 + 0.06 * q
-        dy = 18 * math.sin(lt * 6) if c.get("bob") else 0
+        sc *= s0; dy = 18 * math.sin(lt * 6) if c.get("bob") else 0
         pad = 40  # shadowed() padding
-        place(fr, img, W / 2, c["y"] - pad - (img.height - 2 * pad) * (sc - 1) / 2, sc, al, dy)
+        place(fr, img, W / 2, c["y"] - pad * sc - (img.height - 2 * pad) * (sc - s0) / 2, sc, al, dy)
     for c in CAPS:
         if c["st"] <= t < c["en"]:
             act = max(k for k, wt in enumerate(c["wt"]) if wt <= t + 1e-3) if t >= c["wt"][0] else 0
             img = cap_img(c, act); lt = t - c["st"]
             sc = 0.78 + 0.22 * back_out(lt / 0.16)
-            place(fr, img, W / 2, edl.CAP_Y - img.height / 2 * sc, sc)
+            cy = getattr(edl, "SPLIT_CAP_Y", SPLIT_Y) if split else edl.CAP_Y
+            place(fr, img, W / 2, cy - img.height / 2 * sc, sc)
     d = ImageDraw.Draw(fr)
     if getattr(edl, "TOP_BAR", False):
         d.rectangle((0, 0, int(W * t / TOTAL), 9), fill=ACC + (255,))
@@ -447,12 +475,16 @@ def build_final():
                           "-map", "[v]", "-map", "2:a", "-t", f"{TOTAL:.4f}",
                           "-c:v", "h264_nvenc", "-preset", "p7", "-rc", "vbr", "-cq", "18", "-b:v", "0", "-maxrate", "25M",
                           "-bufsize", "50M", "-profile:v", "high", "-r", str(FPS),
-                          "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", edl.OUT], stdin=subprocess.PIPE)
-    for i in range(nfr):
-        p.stdin.write(frame_at(i / OFPS).tobytes())
-        if i % 150 == 0: print(f"overlay {i}/{nfr}", flush=True)
-    p.stdin.close(); p.wait()
-    if p.returncode: raise RuntimeError("final encode failed")
+                          "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", edl.OUT],
+                         stdin=subprocess.PIPE, stderr=open(os.path.join(WORK, "final.log"), "w"))
+    try:
+        for i in range(nfr):
+            p.stdin.write(frame_at(i / OFPS).tobytes())
+            if i % 150 == 0: print(f"overlay {i}/{nfr}", flush=True)
+        p.stdin.close()
+    except BrokenPipeError: pass
+    p.wait()
+    if p.returncode: raise RuntimeError("final encode failed:\n" + open(os.path.join(WORK, "final.log")).read()[-2000:])
     print(f"done {TOTAL:.2f}s -> {edl.OUT}")
 
 def stills(ts):
