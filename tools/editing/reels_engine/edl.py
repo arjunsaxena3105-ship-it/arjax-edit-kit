@@ -22,12 +22,12 @@ ACCENT = (242, 107, 29)           # active-word box / brand colour
 # Grade: AUTO_WB balances each shot from the face colour (great under RGB / mixed light), KEY lifts the face
 # through a soft oval mask (virtual key light), LOOK is the creative grade. Per shot: wb="..." overrides, box=, wbs=.
 AUTO_WB = True
-WB_STRENGTH = 0.6
-KEY = "curves=all='0/0 0.3/0.46 0.6/0.76 1/1',colorbalance=rm=0.03:bm=-0.03"
-DENOISE = "hqdn3d=3:3:6:6"
-LOOK = ("colorbalance=rm=0.02:bm=-0.02:rh=0.01:bh=-0.01,"
-        "curves=all='0/0.015 0.25/0.24 0.5/0.54 0.75/0.82 1/0.98',"
-        "vibrance=intensity=0.4,eq=saturation=1.12:contrast=1.04,cas=0.85,vignette=angle=PI/5")
+WB_STRENGTH = 0.45                # pull skin toward neutral, not all the way (natural)
+KEY = "curves=all='0/0 0.3/0.36 0.6/0.66 1/1'"     # soft face lift
+DENOISE = "hqdn3d=2.5:2.5:5:5"
+# Natural default. Creators usually want "a good camera", not a filter: no vibrance, saturation ~1.0, light sharpening.
+LOOK = ("curves=all='0/0.01 0.5/0.515 1/0.995',eq=saturation=0.97:contrast=1.02,cas=0.45,vignette=angle=PI/7")
+# Punchy alternative (only if asked): vibrance=intensity=0.4,eq=saturation=1.12:contrast=1.04,cas=0.85
 
 RANGES = [(0.0, 10.0)]            # kept source ranges, dead air trimmed between them
 END_HOLD = 3.5                    # seconds of end card (frozen last frame, blurred) for the CTA; 0 = none

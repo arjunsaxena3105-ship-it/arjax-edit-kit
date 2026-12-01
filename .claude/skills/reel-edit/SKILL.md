@@ -48,7 +48,8 @@ Copy the engine into `Reel N/edit/`; never edit the template for one reel.
 - CTA: a `pill` mid-video when the value lands, and an end card (`cta`) with `END_HOLD` 3-4 s.
 - `SFX`: whoosh on every card entry, pop on chips, click on "copy", typing under a terminal, impact on the hook
   and the end card, ding on "done". Gains -6 to -15 dB so the voice always wins.
-- Colour: keep `AUTO_WB` + `KEY` on; check skin in stills at several times (RGB room lights change colour),
+- Colour: aim for natural, "good camera" colour, never a heavy filter (users call strong vibrance overkill).
+  Keep `AUTO_WB` + `KEY` on; check skin in stills at several times (RGB room lights change colour),
   fix a stubborn shot with `wb="colorchannelmixer=rr=..:gg=..:bb=.."`.
 - `MUSIC`: if the user gives a reference reel, separate it (`tools/bin/separate_voice.py`) and use its bed,
   hit aligned to the hook via `parts`; otherwise one bed at `under` 0.10-0.16 under the voice, swelling to `end` on the end card.
