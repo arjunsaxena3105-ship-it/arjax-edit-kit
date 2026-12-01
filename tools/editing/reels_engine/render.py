@@ -153,9 +153,10 @@ def build_audio():
                   f"afade=t=out:st={b - a - 0.02:.3f}:d=0.02[r{i}]"); parts.append(f"[r{i}]")
     mute = "+".join(f"between(t,{O(a):.3f},{O(b):.3f})" for a, b in getattr(edl, "BLEEPS", [])) or "0"
     fl.append(f"{''.join(parts)}concat=n={len(parts)}:v=0:a=1,aformat=channel_layouts=stereo,"
-              "highpass=f=85,afftdn=nf=-32,equalizer=f=220:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.2:g=3,"
-              "acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=3,"
-              f"volume='if({mute},0,1)':eval=frame[voice]"); mix.append("[voice]")
+              + getattr(edl, "VOICE_FX",        # source-voice chain; set VOICE_FX = "" when the VO was already processed
+                        "highpass=f=85,afftdn=nf=-32,equalizer=f=220:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.2:g=3,"
+                        "acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=3,")
+              + f"volume='if({mute},0,1)':eval=frame[voice]"); mix.append("[voice]")
     for j, (a, b) in enumerate(getattr(edl, "BLEEPS", [])):
         st = O(a); d = O(b) - st
         fl.append(f"sine=f=1000:d={d:.3f}:sample_rate=48000,volume=-14dB,aformat=channel_layouts=stereo,"

@@ -5,7 +5,8 @@ Usage:  python voice_cut.py <recording> <out_dir> --keep 2.32-4.78,5.02-12.28,..
          them with transcribe.py word timings or a fine RMS scan around suspicious gaps)
 --gap    silence between kept ranges (natural breath: 0.08-0.15 s)
 --tempo  speed-up without pitch change (1.0-1.12; 1.05-1.08 makes reels feel snappier without sounding rushed)
-Writes <out_dir>/vo.wav (48 kHz, cleaned: high-pass, denoise, presence EQ, de-harsh, compressor, -16 LUFS) and
+Writes <out_dir>/vo.wav (48 kHz, clarity chain: high-pass, mud cut, presence + air boost, compressor, -16 LUFS;
+add --denoise only for a noisy room, it dulls the voice) and
 <out_dir>/vo_map.json: [{"src_a", "src_b", "out_a", "out_b"}] so any source time maps to the voiceover timeline
 (map(t) = out_a + (t - src_a) / tempo). Use it to time captions (from the recording's word timings) and cuts.
 """
@@ -29,8 +30,12 @@ labels = "".join(f"[p{i}]" + (f"[g{i}]" if i < len(keep) - 1 else "") for i in r
 n = len(keep) * 2 - 1
 chain = (f"{labels}concat=n={n}:v=0:a=1,aformat=sample_rates=48000:channel_layouts=mono,"
          + (f"atempo={tempo}," if abs(tempo - 1) > 1e-3 else "")
-         + "highpass=f=80,afftdn=nf=-30,equalizer=f=200:t=q:w=1:g=-1.5,equalizer=f=3200:t=q:w=1.2:g=2.5,"
-           "equalizer=f=7500:t=q:w=1.5:g=-2,acompressor=threshold=-22dB:ratio=3:attack=6:release=100:makeup=2,"
+         + ("afftdn=nf=-30," if "--denoise" in sys.argv else "")          # only for noisy rooms: it dulls the top end
+         + "highpass=f=95,"
+           "equalizer=f=250:t=q:w=1.2:g=-5,equalizer=f=500:t=q:w=1.5:g=-2,"   # remove boom / mud (phone mics, close mic)
+           "equalizer=f=3000:t=q:w=1.0:g=5,equalizer=f=6500:t=q:w=1.5:g=3,"  # presence + clarity
+           "highshelf=f=10000:g=3,"                                            # air
+           "acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=2,"
            "loudnorm=I=-16:TP=-1.5:LRA=8[vo]")
 fc = os.path.join(out, "vo_cut.txt"); open(fc, "w").write(";\n".join(parts + [chain]))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-/filter_complex", fc, "-map", "[vo]", "-ar", "48000",

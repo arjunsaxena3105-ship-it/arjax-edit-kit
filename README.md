@@ -143,6 +143,8 @@ Full details and the edit-list vocabulary: [docs/ENGINE.md](docs/ENGINE.md).
 
 ## Changelog
 
+- **2026-12-01** Crisp voice: clarity EQ instead of denoise in `voice_cut.py`, `VOICE_FX` to skip the engine's
+  second voice pass, muffled game audio under VO.
 - **2026-12-01** `voice_cut.py`: the creator's own recording -> tight, clean VO (fumbles / dead air cut, gentle
   speed-up, time map for frame-exact captions).
 - **2026-12-01** `voice_pick.py` (listens back to every take, keeps the expressive one that matches the script),

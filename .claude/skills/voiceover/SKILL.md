@@ -80,4 +80,8 @@ A real read beats any clone. When the creator records the script (phone voice me
    (cleans, levels to -16 LUFS, speeds up without pitch change, writes `vo_map.json`).
 4. Transcribe `vo.wav` back to confirm nothing was clipped, then map caption times from the recording with
    `vo_map.json` (out = out_a + (t - src_a) / tempo) so captions sit exactly on the words.
+5. Clarity, not cleaning: phone / close-mic recordings are bottom-heavy. `voice_cut.py` cuts mud (250 / 500 Hz), lifts
+   presence (3 kHz) and air (6.5 / 10 kHz) and skips denoise unless the room is noisy (`--denoise` dulls the voice).
+   In the reels engine set `VOICE_FX = "highpass=f=60,"` so the VO is not processed a second time, and keep game
+   audio under the VO low-passed (~900 Hz) at about -24 dB so the voice is the only bright thing in the mix.
 No AI label is needed for the creator's real voice.
