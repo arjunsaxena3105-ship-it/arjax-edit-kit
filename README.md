@@ -140,6 +140,7 @@ Full details and the edit-list vocabulary: [docs/ENGINE.md](docs/ENGINE.md).
 
 ## Changelog
 
+- **2026-12-01** Kinetic titles (letter-by-letter slam + glitch) and side-by-side variants (`--edl edl_v2`).
 - **2026-12-01** Pro colour: per-shot auto white balance from skin, virtual key light, vibrance + CAS sharpening;
   PiP layout (face bubble); music beds stitched from parts (e.g. a reference reel's separated instrumental).
 - **2026-12-01** Split layout for reels (graphics panel on a GitHub-dark backdrop above, face below), card `scale`,

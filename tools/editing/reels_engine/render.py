@@ -304,6 +304,9 @@ def card_state(c, lt):
     if k == "chips": return (sum(lt >= O(at) - O(c["t0"]) for _, at in c["items"]),)
     if k == "badge2": return (lt >= ttl(c, "b_at"),)
     if k == "cta": return (sum(lt >= s for s in c["stages"]),)
+    if k == "kinetic":      # animates every frame until the last letter has landed
+        last = max(O(at) - O(c["t0"]) + len(t) * c.get("stagger", 0.04) for t, at, *_ in c["lines"]) + 0.25
+        return (round(min(lt, last) * OFPS),)
     if k == "scroll":       # scroll a tall screenshot: s=(from, to) fraction of the scrollable height
         d = O(c["t1"]) - O(c["t0"]); a, b = c.get("s", (0.0, 1.0)); x = max(0.0, min(1.0, (lt - 0.3) / max(d - 0.6, 0.1)))
         e = x * x * (3 - 2 * x); return (round((a + (b - a) * e) * 400),)
@@ -425,6 +428,35 @@ def draw_card(c, st):
         if c.get("text"):
             d.text((W / 2 + w / 2, 70), c["text"], font=font("black", 70), fill=(255, 255, 255), anchor="ls", stroke_width=7, stroke_fill=(0, 0, 0))
         return shadowed(im, alpha=110)
+    if k == "kinetic":
+        # big title: letters slam in one by one (scale 1.9 -> 1, fade), RGB-split glitch as each line lands.
+        # lines: [(text, src_time, size, colour), ...] stacked from the card top; stagger = s between letters
+        lt = st[0] / OFPS; stg = c.get("stagger", 0.04); gap = c.get("gap", 0.08)
+        hs = [int(sz * 1.02) for _, _, sz, _ in c["lines"]]
+        im = Image.new("RGBA", (W, sum(hs) + int(gap * 1000) + 120), (0, 0, 0, 0))
+        y = 40
+        for (txt, at, sz, col), hh in zip(c["lines"], hs):
+            f = font("black", sz); l0 = O(at) - O(c["t0"])
+            ws = [rich_len(ch, f) for ch in txt]; x = (W - sum(ws)) / 2
+            if 0 <= lt - l0 < 0.12:            # glitch: offset red / cyan ghosts of the whole line
+                for dx, gc in ((-12, (255, 40, 60, 150)), (12, (40, 230, 255, 150))):
+                    g = Image.new("RGBA", im.size, (0, 0, 0, 0)); plain = "".join(ch for ch in txt if not is_emo(ch) and ch != "️")
+                    ImageDraw.Draw(g).text(((W - sum(ws)) / 2 + dx, y + sz * 0.86), plain, font=f, fill=gc, anchor="ls")
+                    im.alpha_composite(g)
+            for kx, (ch, w_) in enumerate(zip(txt, ws)):
+                p = (lt - l0 - kx * stg) / 0.16
+                if p > 0 and ch.strip():
+                    p = min(1.0, p); e = 1 - (1 - p) ** 3; sc = 1.9 - 0.9 * e
+                    gl = Image.new("RGBA", (int(w_ + 40), int(sz * 1.3)), (0, 0, 0, 0))
+                    rich(ImageDraw.Draw(gl), 20, int(sz * 1.04), ch, f, col, stroke=max(6, sz // 18))
+                    if sc != 1.0: gl = gl.resize((max(1, int(gl.width * sc)), max(1, int(gl.height * sc))), Image.BILINEAR)
+                    if p < 1: a_ = gl.split()[3].point(lambda v: int(v * p)); gl.putalpha(a_)
+                    cx, cy = x + w_ / 2, y + sz * 0.55
+                    px_, py_ = int(cx - gl.width / 2), int(cy - gl.height / 2)
+                    if px_ >= 0 and py_ >= 0 and px_ + gl.width <= im.width and py_ + gl.height <= im.height: im.alpha_composite(gl, (px_, py_))
+                x += w_
+            y += hh + int(gap * 1000) // len(c["lines"])
+        return shadowed(im, blur=12, alpha=170)
     if k in ("image", "scroll"):
         w = c.get("width", 940); src = load_img(c["path"], w)
         if k == "scroll":
@@ -500,6 +532,7 @@ def frame_at(t):
         lt = t - t0; img = card_img(c, lt)
         s0 = c.get("scale", 1.0)
         sc = 0.82 + 0.18 * back_out(lt / 0.28); al = min(1.0, lt / 0.12)
+        if c["kind"] == "kinetic": sc, al = 1.0, 1.0          # animates its own letters
         if t1 - t < 0.15 and t1 < TOTAL - 0.01: q = (t1 - t) / 0.15; al *= q; sc *= 0.94 + 0.06 * q
         sc *= s0; dy = 18 * math.sin(lt * 6) if c.get("bob") else 0
         pad = 40  # shadowed() padding

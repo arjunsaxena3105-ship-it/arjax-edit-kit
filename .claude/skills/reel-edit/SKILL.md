@@ -41,7 +41,8 @@ Copy the engine into `Reel N/edit/`; never edit the template for one reel.
   `#` for censored letters (and add the word to `BLEEPS`).
 - `CARDS`: something new on screen every 2-4 s. Show what is being said: real screenshots (`image`), a page
   scrolling (`scroll` with `url=`), commands (`terminal`), files (`folder`), work happening (`progress`), lists
-  (`chips`), before/after (`badge2`), reactions (`emoji`). Hook title in the first 3 s (`title`). Never put cards
+  (`chips`), before/after (`badge2`), reactions (`emoji`). Hook title in the first 3 s (`kinetic` big letters landing on the spoken words, or `title`), and a `kinetic`
+  slam on the biggest line mid-video. When trying a new idea, keep the last cut and render a variant edl to compare. Never put cards
   on the face: for walkthrough stretches set `split=True` on those shots (cards in the top panel, y 60-790,
   face below the seam, captions on `SPLIT_CAP_Y`); outside split, cards sit clear of the face.
 - CTA: a `pill` mid-video when the value lands, and an end card (`cta`) with `END_HOLD` 3-4 s.

@@ -133,4 +133,6 @@ to `SPLIT_CAP_Y`. Any card takes `scale`.
 
 Card kinds: `title`, `pill`, `repo`, `terminal`, `folder`, `progress`, `chips`, `badge2`, `emoji`,
 `image` (`path`, `width`, `url` for a browser bar, `label`), `scroll` (tall page capture scrolled over the card's
-life: `view_h`, `s=(from, to)`), `cta` (`word`, `line`, `rows`).
+life: `view_h`, `s=(from, to)`), `cta` (`word`, `line`, `rows`), `kinetic` (big titles: `lines=[(text, src_time, size, colour)]`, letters slam in
+one by one with an RGB-split glitch, `stagger`). Variants: write `edl_v2.py` with `from edl import *` and override
+what changes, render with `render.py --edl edl_v2` (own work folder, own OUT) to compare versions side by side.
