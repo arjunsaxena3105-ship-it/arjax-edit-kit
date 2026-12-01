@@ -1,0 +1,64 @@
+---
+name: reel-edit
+description: Edit raw footage into a finished vertical Reel / Short / TikTok (1080x1920) with the kit's reels engine - talking-head explainers, product promos, tutorials, vlogs, montages. Word-by-word animated captions, punch-in jump zooms, colour grade, popup cards (screenshots, scrolling web pages, terminal, folders, progress bars, chips, emoji), SFX, ducked music, bleeps, a CTA end card, -14 LUFS. Use when someone drops a clip and asks for a reel / short / vertical edit, gives a reference reel to match, or sends revision notes on a reel.
+---
+
+# Reel edit
+
+Read `docs/STYLE.md` and `docs/QC_CHECKLIST.md` first; the creator's taste wins over these defaults.
+
+## 0. Brief
+
+Find (or ask only for what's missing): the raw clip(s), the goal of the reel (sell / teach / entertain), the CTA
+("comment KIT and I'll DM it"), the reference reel(s), and any B-roll (screen recordings, screenshots).
+Reference links that need a login (Instagram) can't be opened: ask the user to drop the reference file in
+`Reel N/reference/`, or work from their description. Analyse a local reference with `tools/bin/match_reference.py`.
+
+## 1. Pick the engine
+
+| footage | engine | folder |
+|---|---|---|
+| one talking-head take (+ screenshots / screen recordings as popups) | `tools/editing/reels_engine/render.py` + `edl.py` | `Reel N/edit/` |
+| many short clips cut to music (vlog, gym, travel) | `tools/editing/reels_engine/montage/render.py` + your `edl.py` | `Reel N/edit/` |
+
+Copy the engine into `Reel N/edit/`; never edit the template for one reel.
+
+## 2. Prepare
+
+1. `ffprobe` the raw: resolution, fps, length. Phone footage inside a 16:9 recording is pillarboxed:
+   find the 9:16 picture with `ffmpeg -ss 10 -i raw -t 2 -vf cropdetect=24:2:0 -f null -` and set `CROP`.
+2. Contact sheet (`-vf fps=1,scale=384:-1,tile=6x7`) to see gestures, framing and light.
+3. Transcribe with word timings: `tools/bin/transcribe.py <raw> <Reel N>/work --lang en --roman`
+   (`--roman` writes Hindi/Hinglish speech in Roman letters, which is what Reels captions use).
+   Read every line and correct the words yourself; Whisper mishears names and Hinglish.
+
+## 3. Write `edl.py`
+
+- `RANGES`: keep every sentence whole; trim only dead air (>0.3 s gaps), the false starts and the tail.
+- `SHOTS`: a new zoom level on every sentence or beat (1.00 → 1.12-1.20 → 1.30+ on punchlines, `shake` on the
+  joke hits). Alternate tight / wide so the cut reads as a jump cut.
+- `CAPS`: 2-4 words per chunk from the word indices, Roman script, `*keyword*` for the 1-2 words that matter,
+  `#` for censored letters (and add the word to `BLEEPS`).
+- `CARDS`: something new on screen every 2-4 s. Show what is being said: real screenshots (`image`), a page
+  scrolling (`scroll` with `url=`), commands (`terminal`), files (`folder`), work happening (`progress`), lists
+  (`chips`), before/after (`badge2`), reactions (`emoji`). Hook title in the first 3 s (`title`). Keep the face
+  clear: cards sit at y 700-1200, captions at `CAP_Y` 1330.
+- CTA: a `pill` mid-video when the value lands, and an end card (`cta`) with `END_HOLD` 3-4 s.
+- `SFX`: whoosh on every card entry, pop on chips, click on "copy", typing under a terminal, impact on the hook
+  and the end card, ding on "done". Gains -6 to -15 dB so the voice always wins.
+- `MUSIC`: one bed at `under` 0.10-0.16 under the voice, swelling to `end` on the end card.
+
+## 4. Render and QC
+
+```
+..\..\tools\venv\Scripts\python render.py          # shots + audio + overlay pass, ~20 s for 45 s
+..\..\tools\venv\Scripts\python render.py --stills 0.5,4,9.8,...   # look at every card and caption
+```
+Check: captions on the spoken word, no card over the face, nothing past the frame edge, emoji in colour,
+bleeps on the swear word, -14 LUFS / -1.2 dBTP (`tools/bin/audio_stats.py`), length, the end card readable.
+Text-only revisions: `render.py --skip-shots`.
+
+## 5. Hand over
+
+Give the path, length, what is on screen when, and what you could not check (e.g. the reference reels if
+they were behind a login). Never upload or post.

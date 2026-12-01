@@ -91,3 +91,33 @@ Your real ones go in `assets_local.py` next to `engine.py`, which overrides them
 - Windows fonts from `C:/Windows/Fonts/` (`impact.ttf`, `seguisb.ttf`, `segoeuib.ttf`).
 - NVIDIA GPU: rendering uses `h264_nvenc`; Whisper and separation use CUDA. For a non-NVIDIA machine, swap
   `h264_nvenc` for `libx264` in `engine.py` (`build()`), much slower but works.
+
+## Reels engine (9:16)
+
+`tools/editing/reels_engine/render.py` + `edl.py` (talking head) and `montage/render.py` (many clips).
+
+```
+Reel N/
+  raw clip.mov   shots/ (screenshots, page captures)   reference/ (reels to match)
+  work/words.json                      tools/bin/transcribe.py <raw> "Reel N/work" --lang en --roman
+  edit/  edl.py render.py              copy of tools/editing/reels_engine/
+    work/edl/  shot00.mp4 ... base.mp4 mix.wav still_*.jpg
+  Reel.mp4
+```
+
+`render.py` steps:
+
+1. **Shots** — each `SHOTS` entry is cut from the raw (frame-accurate), cropped to the 9:16 picture (`CROP`),
+   denoised, scaled to 1080x1920 (Lanczos), given an eased punch-in zoom (`z`), a decaying shake, the `LOOK`
+   grade and a light sharpen. NVENC, 3 in parallel. An end card freezes the last frame, blurs and darkens it.
+2. **Audio** — the kept `RANGES` of the voice (10 ms fades), high-pass, denoise, presence EQ, compressor,
+   `BLEEPS` muted + 1 kHz tone, `SFX` (optional max length), `MUSIC` bed under the voice and up on the end
+   card, limiter, two-pass loudnorm to -14 LUFS / -1.2 dBTP.
+3. **Overlay pass** — every frame of captions and cards is drawn in Python (PIL) at 30 fps and piped straight
+   into the final encode over the 60 fps base. Captions: chunks from word indices, the active word on an accent
+   box, keywords in yellow, pop-in. Cards: back-out pop, fade-out, optional bob.
+
+Times in `edl.py` are source times; `O()` maps them onto the cut timeline, and `("end", x)` addresses the end
+card. Card kinds: `title`, `pill`, `repo`, `terminal`, `folder`, `progress`, `chips`, `badge2`, `emoji`,
+`image` (`path`, `width`, `url` for a browser bar, `label`), `scroll` (tall page capture scrolled over the card's
+life: `view_h`, `s=(from, to)`), `cta` (`word`, `line`, `rows`).

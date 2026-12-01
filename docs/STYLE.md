@@ -33,3 +33,13 @@ write here becomes the default.
 
 Edit to the brief first, then run the QC checklist ([QC_CHECKLIST.md](QC_CHECKLIST.md)) yourself before
 handing anything over. The creator should only have to flag what slipped through.
+
+## Reels / Shorts defaults
+
+- Hook in the first 2 s: the boldest line of the clip + a title card; no intros.
+- Dead air trimmed, sentences whole. A new zoom level on every sentence; punch-ins + shake on the jokes.
+- Captions word by word, 2-4 words per chunk, Roman script for Hinglish, active word on an orange box,
+  keywords yellow, in the lower-middle (never over the face).
+- Something new on screen every 2-4 s: screenshots, a page scrolling, terminal, file icons, emoji.
+- SFX on every visual entry, music bed low under the voice, -14 LUFS.
+- CTA twice: a pill mid-video when the value lands, and a 3-4 s end card ("comment KIT and I'll DM it").
