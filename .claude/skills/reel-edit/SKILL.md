@@ -81,3 +81,16 @@ they were behind a login). Never upload or post.
 ## Voice
 
 No recording? Use the `voiceover` skill (cloned voice of the creator, with consent, or a stock voice) and build the reel on the VO.
+
+## Scripting / storyboard (every reel with a message)
+
+Shape the script and the on-screen layer as a story arc, one beat per card:
+1. **Hook** (0-3 s): the line that creates curiosity or regret ("kaash ye pehle pata hota") over the strongest
+   visual of the footage, with a title that already states the result (lead with the insight, not the topic).
+2. **Context:** the honest baseline with real numbers (e.g. "raw recording: 80 min").
+3. **Evidence:** show, don't claim: the real output (episode thumbnail, the Shorts, the actual tool output).
+4. **Climax:** one callout with the takeaway ("my job: review").
+5. **CTA:** what to comment / follow, matching what the creator can actually deliver (automation set up or not).
+Only one new card at a time; never claim numbers you have not verified. Score the result on narrative structure,
+opening, annotation, pattern fit, context, self-containedness and takeaway (1-5 each; revise below 3.5 average).
+(Approach adapted from the visual-storytelling-design skill by lyndonkl, github.com/lyndonkl/claude.)

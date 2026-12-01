@@ -55,8 +55,10 @@ start / end in `vo.wav`.
 
 ## 5. Check (mandatory)
 
-1. Transcribe it back: `tools\venv\Scripts\python tools\bin\transcribe.py work\vo\vo.wav work\vo\check --lang hi`
-   and compare with the script. Regenerate any line with wrong or missing words (`--takes 4`, or rephrase).
+1. Pick takes by listening back: `tools\venv\Scripts\python tools\bin\voice_pick.py vo.txt work\vo` transcribes every
+   take (with the script as Whisper's spelling hint), keeps the most expressive take whose words match and whose length
+   is sane (garbled tails get rejected), and rebuilds `vo.wav` / `vo.json`. For any FLAGGED line run
+   `voice.py ... --only N --takes 4` and pick again, or rephrase the line.
 2. Tell the user it is a clone and that you checked words, not how close the voice sounds; they judge the likeness.
 
 ## 6. Use it in an edit
