@@ -39,40 +39,84 @@ def run(cmd, **kw):
     return r
 
 # ---------------- shots ----------------
-def shot_vf(s, d):
+def geom(s, d):
+    """crop to 9:16, denoise, upscale, eased punch-in zoom + decaying shake"""
     z0, z1 = s.get("z", (1.0, 1.0)); fx, fy = s.get("f", edl.FOCUS); sh = s.get("shake", 0)
     p = f"min(t/{d:.4f},1)"; e = f"({p}*{p}*(3-2*{p}))"; Z = f"({z0}+({z1}-{z0})*{e})"
     xs = f"+{sh}*sin(t*61)*exp(-t*5)" if sh else ""; ys = f"+{sh}*cos(t*47)*exp(-t*5)" if sh else ""
     return ",".join([
-        f"crop={edl.CROP}", "hqdn3d=1.5:1.5:3:3", f"scale={W}:{H}:flags=lanczos", f"fps={FPS}",
+        f"crop={edl.CROP}", getattr(edl, "DENOISE", "hqdn3d=3:3:6:6"), f"scale={W}:{H}:flags=lanczos", f"fps={FPS}",
         f"scale=w='2*trunc({W}*{Z}/2+0.5)':h='2*trunc({H}*{Z}/2+0.5)':eval=frame:flags=bicubic",
-        f"crop={W}:{H}:'max(0,min(iw-{W},(iw-{W})*{fx}{xs}))':'max(0,min(ih-{H},(ih-{H})*{fy}{ys}))'",
-        edl.LOOK, "unsharp=5:5:0.55", "format=yuv420p"])
+        f"crop={W}:{H}:'max(0,min(iw-{W},(iw-{W})*{fx}{xs}))':'max(0,min(ih-{H},(ih-{H})*{fy}{ys}))'"])
 
 SPLIT_Y = getattr(edl, "SPLIT_Y", 960)        # split layout: graphics panel above, face panel below this line
+PIP = getattr(edl, "PIP", dict(x=664, y=1300, w=380, h=440, src_y=230, src_h=1180))   # face bubble (pip layout)
 
 def make_bg():
     """GitHub-dark backdrop for the graphics panel: #0d1117, dot grid, soft accent glow."""
     path = os.path.join(WORK, "bg.png")
     if getattr(edl, "SPLIT_BG", None): return edl.SPLIT_BG
     im = Image.new("RGB", (W, H), (13, 17, 23)); d = ImageDraw.Draw(im)
-    for y in range(20, SPLIT_Y, 40):
+    for y in range(20, H, 40):
         for x in range(20, W, 40): d.ellipse((x - 2, y - 2, x + 2, y + 2), fill=(33, 40, 52))
     glow = Image.new("RGB", (W, H), (0, 0, 0)); ImageDraw.Draw(glow).ellipse((90, -300, 990, 380), fill=tuple(c // 5 for c in edl.ACCENT))
     im = ImageChops.add(im, glow.filter(ImageFilter.GaussianBlur(150)))
     im.save(path); return path
 
+def make_key():
+    """soft oval mask where the virtual key light lifts the face"""
+    path = os.path.join(WORK, "keylight.png")
+    if not os.path.exists(path):
+        x0, y0, x1, y1 = getattr(edl, "KEY_OVAL", (140, 330, 940, 1250))
+        m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).ellipse((x0, y0, x1, y1), fill=255)
+        m.filter(ImageFilter.GaussianBlur(170)).save(path)
+    return path
+
+def make_pipmask():
+    path = os.path.join(WORK, "pipmask.png")
+    m = Image.new("L", (PIP["w"], PIP["h"]), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, PIP["w"] - 1, PIP["h"] - 1), 36, fill=255)
+    m.save(path); return path
+
+SKIN = getattr(edl, "SKIN", (1.0, 0.74, 0.60))      # target skin ratios R : G : B (warm, natural)
+def skin_balance(s, d):
+    """auto white balance per shot: mean colour of the face box in 3 frames -> partial channel gains toward SKIN"""
+    box = s.get("box", getattr(edl, "FACE_BOX", (0.38, 0.30, 0.62, 0.45))); acc = [0.0, 0.0, 0.0]
+    for q in (0.2, 0.5, 0.8):
+        png = os.path.join(WORK, f"wb_{s['a']:.2f}_{q}.png")
+        run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s['a'] + d * q:.3f}", "-i", edl.SRC, "-frames:v", "1",
+             "-vf", geom(s, d).replace(f"fps={FPS},", ""), "-update", "1", png])
+        im = Image.open(png).convert("RGB"); w_, h_ = im.size
+        px = im.crop((int(box[0] * w_), int(box[1] * h_), int(box[2] * w_), int(box[3] * h_))).resize((1, 1), Image.BOX).getpixel((0, 0))
+        acc = [a + v / 3 for a, v in zip(acc, px)]; os.remove(png)
+    lum = sum(acc) / 3; tl = sum(SKIN) / 3; st = s.get("wbs", getattr(edl, "WB_STRENGTH", 0.6))
+    g = [max(0.75, min(1.3, ((t / tl) * lum / max(c, 1)) ** st)) for c, t in zip(acc, SKIN)]
+    return f"colorchannelmixer=rr={g[0]:.3f}:gg={g[1]:.3f}:bb={g[2]:.3f}"
+
 def render_shot(i):
     s = edl.SHOTS[i]; d = s["b"] - s["a"]; out = os.path.join(WORK, f"shot{i:02d}.mp4")
-    if s.get("split"):   # face moves to the bottom panel, the top panel is the backdrop for the cards
-        vf = shot_vf(s, d).replace(",format=yuv420p", "")
-        fc = (f"[0:v]{vf},crop={W}:{H - SPLIT_Y}:0:{s.get('sy', getattr(edl, 'SPLIT_FACE_Y', 240))}[f];"
-              f"[1:v]scale={W}:{H},format=yuv420p,fps={FPS}[bg];[bg][f]overlay=0:{SPLIT_Y}:shortest=1,format=yuv420p")
-        run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s['a']:.3f}", "-i", edl.SRC, "-loop", "1", "-i", make_bg(),
-             "-filter_complex", fc, "-t", f"{d:.4f}", "-an", *ENC, "-r", str(FPS), out])
+    wb = s.get("wb") or (skin_balance(s, d) if getattr(edl, "AUTO_WB", False) else "null")   # "wb" = manual override
+    print(f"shot{i:02d} {wb}", flush=True)
+    ins = ["-ss", f"{s['a']:.3f}", "-i", edl.SRC]; fc = [f"[0:v]{geom(s, d)},{wb}[g]"]; k = 0
+    key = getattr(edl, "KEY", None)
+    if key:     # virtual key light: lifted copy of the frame blended in through a soft face-shaped mask
+        ins += ["-loop", "1", "-i", make_key()]; k += 1
+        fc += [f"[g]split[ga][gb]", f"[gb]{key}[gl]", f"[{k}:v]format=gray,scale={W}:{H}[km]", "[gl][km]alphamerge[glm]",
+               f"[ga][glm]overlay=shortest=1,{edl.LOOK}[v0]"]
     else:
-        run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s['a']:.3f}", "-i", edl.SRC, "-t", f"{d:.4f}",
-             "-vf", shot_vf(s, d), "-an", *ENC, "-r", str(FPS), out])
+        fc += [f"[g]{edl.LOOK}[v0]"]
+    if s.get("split"):     # face in the bottom panel, the top panel is the backdrop for the cards
+        ins += ["-loop", "1", "-i", make_bg()]; k += 1
+        fc += [f"[v0]crop={W}:{H - SPLIT_Y}:0:{s.get('sy', getattr(edl, 'SPLIT_FACE_Y', 240))}[f]",
+               f"[{k}:v]scale={W}:{H},format=yuv420p,fps={FPS}[bg]", f"[bg][f]overlay=0:{SPLIT_Y}:shortest=1,format=yuv420p[v]"]
+    elif s.get("pip"):     # full-frame backdrop for big cards, face in a rounded bubble bottom-right
+        ins += ["-loop", "1", "-i", make_bg(), "-loop", "1", "-i", make_pipmask()]; k += 2
+        fc += [f"[v0]crop={W}:{PIP['src_h']}:0:{PIP['src_y']},scale={PIP['w']}:{PIP['h']}:force_original_aspect_ratio=increase,"
+               f"crop={PIP['w']}:{PIP['h']},format=rgba[pf]", f"[{k}:v]format=gray[pm]", "[pf][pm]alphamerge[pfa]",
+               f"[{k - 1}:v]scale={W}:{H},format=yuv420p,fps={FPS}[bg]", f"[bg][pfa]overlay={PIP['x']}:{PIP['y']}:shortest=1,format=yuv420p[v]"]
+    else:
+        fc += ["[v0]format=yuv420p[v]"]
+    run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", ";".join(fc), "-map", "[v]", "-t", f"{d:.4f}",
+         "-an", *ENC, "-r", str(FPS), out])
     return out
 
 def build_video():
@@ -116,8 +160,14 @@ def build_audio():
         mix.append(f"[x{j}]")
     m = getattr(edl, "MUSIC", None)
     if m:
-        k = add(["-ss", f"{m['offset']:.3f}", "-t", f"{TOTAL + 0.2:.3f}", "-i", m["file"]])
-        fl.append(f"[{k}:a]aresample=48000,aformat=channel_layouts=stereo,"
+        parts = m.get("parts") or [(m.get("offset", 0.0), m.get("offset", 0.0) + TOTAL + 0.2)]
+        lab = []
+        for j, (pa, pb) in enumerate(parts):    # music bed can be stitched from several ranges of the track
+            kk = add(["-ss", f"{pa:.3f}", "-t", f"{pb - pa:.3f}", "-i", m["file"]])
+            fl.append(f"[{kk}:a]aresample=48000,aformat=channel_layouts=stereo,afade=t=in:d=0.005,"
+                      f"afade=t=out:st={pb - pa - 0.008:.3f}:d=0.008[mp{j}]"); lab.append(f"[mp{j}]")
+        fl.append(f"{''.join(lab)}concat=n={len(lab)}:v=0:a=1,atrim=0:{TOTAL + 0.2:.3f}[mcat]")
+        fl.append(f"[mcat]aresample=48000,aformat=channel_layouts=stereo,"
                   f"volume='if(gte(t,{BODY:.3f}),{m['end']},{m['under']})':eval=frame,afade=t=in:d=0.3,"
                   f"afade=t=out:st={TOTAL - m['fout']:.3f}:d={m['fout']}[mus]"); mix.append("[mus]")
     fl.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:dropout_transition=0,apad,"
@@ -432,13 +482,18 @@ def place(frame, img, cx, top, scale=1.0, alpha=1.0, dy=0):
     frame.alpha_composite(img.crop((l, t_, r, b)), (x + l, y + t_))
 
 SPLITS = [(O(s["a"]), O(s["b"])) for s in edl.SHOTS if s.get("split")]
+PIPS = [(O(s["a"]), O(s["b"])) for s in edl.SHOTS if s.get("pip")]
 def in_split(t): return any(a <= t < b for a, b in SPLITS)
+def in_pip(t): return any(a <= t < b for a, b in PIPS)
 
 def frame_at(t):
     fr = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     split = in_split(t)
     if split:   # accent seam between the panels
         ImageDraw.Draw(fr).rectangle((0, SPLIT_Y - 3, W, SPLIT_Y + 3), fill=ACC + (255,))
+    pip = in_pip(t)
+    if pip:     # accent ring around the face bubble
+        ImageDraw.Draw(fr).rounded_rectangle((PIP["x"] - 4, PIP["y"] - 4, PIP["x"] + PIP["w"] + 3, PIP["y"] + PIP["h"] + 3), 40, outline=ACC + (255,), width=6)
     for c in edl.CARDS:
         t0, t1 = O(c["t0"]), min(O(c["t1"]), TOTAL)
         if not (t0 <= t < t1): continue
@@ -454,7 +509,7 @@ def frame_at(t):
             act = max(k for k, wt in enumerate(c["wt"]) if wt <= t + 1e-3) if t >= c["wt"][0] else 0
             img = cap_img(c, act); lt = t - c["st"]
             sc = 0.78 + 0.22 * back_out(lt / 0.16)
-            cy = getattr(edl, "SPLIT_CAP_Y", SPLIT_Y) if split else edl.CAP_Y
+            cy = getattr(edl, "SPLIT_CAP_Y", SPLIT_Y) if split else getattr(edl, "PIP_CAP_Y", 1200) if pip else edl.CAP_Y
             place(fr, img, W / 2, cy - img.height / 2 * sc, sc)
     d = ImageDraw.Draw(fr)
     if getattr(edl, "TOP_BAR", False):

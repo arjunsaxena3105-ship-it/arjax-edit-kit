@@ -19,13 +19,22 @@ OUT = os.path.join(REEL, "Reel.mp4")
 CROP = "1080:1920:0:0"            # region of the source that holds the 9:16 picture (w:h:x:y); find it with cropdetect
 FOCUS = (0.5, 0.30)               # zoom focus point (0-1); face usually sits in the upper third
 ACCENT = (242, 107, 29)           # active-word box / brand colour
-LOOK = ("eq=brightness=0.03:contrast=1.08:saturation=1.08:gamma=1.10,"
-        "colorbalance=rs=0.02:bs=-0.03:rm=0.02:bm=-0.02,vignette=angle=PI/5")
+# Grade: AUTO_WB balances each shot from the face colour (great under RGB / mixed light), KEY lifts the face
+# through a soft oval mask (virtual key light), LOOK is the creative grade. Per shot: wb="..." overrides, box=, wbs=.
+AUTO_WB = True
+WB_STRENGTH = 0.6
+KEY = "curves=all='0/0 0.3/0.46 0.6/0.76 1/1',colorbalance=rm=0.03:bm=-0.03"
+DENOISE = "hqdn3d=3:3:6:6"
+LOOK = ("colorbalance=rm=0.02:bm=-0.02:rh=0.01:bh=-0.01,"
+        "curves=all='0/0.015 0.25/0.24 0.5/0.54 0.75/0.82 1/0.98',"
+        "vibrance=intensity=0.4,eq=saturation=1.12:contrast=1.04,cas=0.85,vignette=angle=PI/5")
 
 RANGES = [(0.0, 10.0)]            # kept source ranges, dead air trimmed between them
 END_HOLD = 3.5                    # seconds of end card (frozen last frame, blurred) for the CTA; 0 = none
 
 # Shots: jump-zoom cuts inside RANGES (must tile them exactly). z=(start, end) eased zoom, shake=px decaying.
+# Layouts: split=True (cards on a dark panel above, face below SPLIT_Y), pip=True (full-frame cards, face bubble
+# bottom-right, see PIP in render.py). Captions follow: SPLIT_CAP_Y / PIP_CAP_Y.
 SHOTS = [
     dict(a=0.0, b=4.0, z=(1.00, 1.08)),
     dict(a=4.0, b=10.0, z=(1.18, 1.22), shake=0),
@@ -56,4 +65,5 @@ SFX = [
     # (0.0, os.path.join(SX, "whoosh.mp3"), -10, None),
 ]
 
-MUSIC = None   # dict(file=os.path.join(VEC, "Music", "bed.mp3"), offset=0.0, under=0.13, end=0.42, fout=1.0)
+MUSIC = None   # dict(file=..., offset=0.0, under=0.13, end=0.42, fout=1.0); parts=[(a, b), ...] stitches ranges
+# To borrow a reference reel's bed: tools/bin/separate_voice.py ref.mp4 reference/stems -> reference/stems/game48k.wav

@@ -118,7 +118,16 @@ Reel N/
    box, keywords in yellow, pop-in. Cards: back-out pop, fade-out, optional bob.
 
 Times in `edl.py` are source times; `O()` maps them onto the cut timeline, and `("end", x)` addresses the end
-card. **Split layout**: shots with `split=True` move the face into the bottom panel (below `SPLIT_Y`, crop from
+card. **Colour**: `AUTO_WB` measures the face box in 3 frames per shot and pulls it toward a natural skin ratio
+(fixes RGB / mixed lighting that changes over time), `KEY` lifts the face through a soft oval mask (virtual key
+light), then `LOOK` (contrast curve, vibrance, CAS sharpening, vignette). Per shot: `wb=` manual override.
+
+**PiP layout**: `pip=True` puts big full-frame cards on the backdrop and the face in a rounded bubble bottom-right.
+
+**Music from a reference**: separate the reference reel with `tools/bin/separate_voice.py`, use its `game48k.wav`
+as `MUSIC.file`, and line its hit up with your hook using `parts`.
+
+**Split layout**: shots with `split=True` move the face into the bottom panel (below `SPLIT_Y`, crop from
 `SPLIT_FACE_Y`) over a GitHub-dark backdrop (or `SPLIT_BG` image), so cards never cover the face; captions move
 to `SPLIT_CAP_Y`. Any card takes `scale`.
 
