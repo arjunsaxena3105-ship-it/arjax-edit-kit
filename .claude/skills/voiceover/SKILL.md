@@ -66,3 +66,18 @@ start / end in `vo.wav`.
 - Reels engine: build a b-roll track whose audio is the VO (`ffmpeg ... amix` with game audio at about -20 dB),
   set it as `SRC`, and time captions from `vo.json` with timed `CAPS` entries `(start, end, "text")`.
 - Episodes: drop `line_XX.wav` files in as narration cards; duck music under them.
+
+## 7. The creator's own recording (best option when they can record)
+
+A real read beats any clone. When the creator records the script (phone voice memo is fine):
+1. Transcribe with word timings twice: `--lang hi` with the script as prompt (to match lines) and Roman Hinglish
+   for captions. Whisper may skip or translate a stretch of mixed speech: re-transcribe that range on its own.
+2. Line up every script line with the recording. Cut: leading / trailing silence, dead air over ~0.4 s,
+   repeated words and false starts (e.g. "and... aur uske" -> keep one), anything said by mistake that is not in
+   the script. Keep natural additions that improve it (e.g. "aur main ye tumhe bhej dunga" in a CTA) and put them
+   in the captions too. Find exact edges with an RMS scan (50 ms windows) around each suspect gap.
+3. `tools\venv\Scripts\python tools\bin\voice_cut.py rec.wav work\vo --keep a-b,c-d,... --gap 0.12 --tempo 1.07`
+   (cleans, levels to -16 LUFS, speeds up without pitch change, writes `vo_map.json`).
+4. Transcribe `vo.wav` back to confirm nothing was clipped, then map caption times from the recording with
+   `vo_map.json` (out = out_a + (t - src_a) / tempo) so captions sit exactly on the words.
+No AI label is needed for the creator's real voice.

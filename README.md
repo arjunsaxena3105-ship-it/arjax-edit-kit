@@ -143,6 +143,8 @@ Full details and the edit-list vocabulary: [docs/ENGINE.md](docs/ENGINE.md).
 
 ## Changelog
 
+- **2026-12-01** `voice_cut.py`: the creator's own recording -> tight, clean VO (fumbles / dead air cut, gentle
+  speed-up, time map for frame-exact captions).
 - **2026-12-01** `voice_pick.py` (listens back to every take, keeps the expressive one that matches the script),
   title cards auto-fit their width, reel-edit storyboard arc (hook / context / evidence / climax / CTA).
 - **2026-12-01** `voiceover` skill + `tools/bin/voice.py` + `tools/setup_voice.ps1` (cloned voice with emotion, Chatterbox);
