@@ -351,9 +351,12 @@ def browser_bar(w, url):
 def draw_card(c, st):
     k = c["kind"]
     if k == "title":
-        f1, f2 = font("black", 64), font("black", 80)
-        im = Image.new("RGBA", (W, 260), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
         l1, l2 = c["lines"]
+        s1, s2 = 64, 80     # shrink each line until it fits the frame width (band padding included)
+        while s1 > 36 and rich_len(l1.upper(), font("black", s1)) > W - 90: s1 -= 2
+        while s2 > 44 and rich_len(l2, font("black", s2)) > W - 110: s2 -= 2
+        f1, f2 = font("black", s1), font("black", s2)
+        im = Image.new("RGBA", (W, 260), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
         rich(d, (W - rich_len(l1.upper(), f1)) / 2, 80, l1.upper(), f1, (255, 255, 255), stroke=8)
         w2 = rich_len(l2, f2); x = (W - w2) / 2
         d.rounded_rectangle((x - 26, 112, x + w2 + 26, 218), 22, fill=ACC + (255,))

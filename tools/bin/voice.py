@@ -9,7 +9,10 @@ Run with the voice venv (setup: see .claude/skills/voiceover/SKILL.md):
            emotion 0.3 calm .. 0.6 lively .. 0.9 hype / shocked .. 1.2 over the top. lang: hi, en (or any listed below).
            Hinglish: write it in Devanagari with lang hi (English words transliterated, e.g. क्लॉड कोड); pure English lines use en.
            A line "pause 0.4" inserts silence.
---takes N  generate N takes per line and keep the most expressive one that still transcribes correctly (default 2).
+--takes N  generate N takes per line and keep the most expressive one that is not garbled (default 2).
+--only 3,6 regenerate just these line numbers (others keep their existing line_XX.wav).
+All takes are kept as line_XX_tK.wav; then run voice_pick.py (kit venv) to transcribe every take and keep the
+most expressive one whose words match the script, which also rebuilds vo.wav / vo.json.
 Writes <out>/line_XX.wav, <out>/vo.wav (all lines joined, -16 LUFS, light EQ) and <out>/vo.json with each line's
 start / end in vo.wav (use them to time captions and cuts).
 """
@@ -51,8 +54,13 @@ def trim(w, thr=0.012):
     a = max(0, int(idx[0]) - int(0.04 * SR)); b = min(len(x), int(idx[-1]) + int(0.08 * SR))
     return w[..., a:b]
 
+only = {int(v) for v in arg("--only").split(",")} if arg("--only") else None
 pieces, meta, t = [], [], 0.0
 for n, line in enumerate(lines):
+    if only is not None and n not in only and not line.startswith("pause"):
+        w, sr = ta.load(os.path.join(out, f"line_{n:02d}.wav")); emo, lang, text = [p.strip() for p in line.split("|", 2)]
+        d = w.shape[-1] / SR; meta.append(dict(n=n, start=round(t, 3), end=round(t + d, 3), emotion=float(emo), lang=lang, text=text))
+        pieces.append(w); pieces.append(torch.zeros(1, int(SR * 0.12))); t += d + 0.12; continue
     if line.startswith("pause"):
         d = float(line.split()[1]); pieces.append(torch.zeros(1, int(SR * d))); t += d; continue
     emo, lang, text = [p.strip() for p in line.split("|", 2)]
@@ -65,6 +73,7 @@ for n, line in enumerate(lines):
         w = trim(w.cpu()); e = expressiveness(w); dur = w.shape[-1] / SR
         ok = 0.25 * len(text.split()) < dur < 1.2 * len(text.split()) + 1.5   # reject garbled / runaway takes
         score = e if ok else e - 100
+        ta.save(os.path.join(out, f"line_{n:02d}_t{k}.wav"), w, SR)
         print(f"line {n:02d} take {k}: {dur:5.2f}s expressiveness {e:5.2f}{'' if ok else '  (rejected: length)'}")
         if best is None or score > best[0]: best = (score, w)
     w = best[1]; p = os.path.join(out, f"line_{n:02d}.wav"); ta.save(p, w, SR)
