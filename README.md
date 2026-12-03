@@ -104,7 +104,7 @@ The QC rules it checks against are in [docs/QC_CHECKLIST.md](docs/QC_CHECKLIST.m
 arjax-edit-kit/
 ├─ README.md  CLAUDE.md  setup.ps1
 ├─ .claude/skills/        kit-setup, reel-edit, voiceover, episode-edit, episode-qc, episode-shorts, asset-library
-├─ docs/                  STYLE.md, PLAYBOOK.md (retention + money), QC_CHECKLIST.md, ENGINE.md (how the engine + edit list work), ASSETS.md (add your own media)
+├─ docs/                  STYLE.md, PLAYBOOK.md (retention + money), QC_CHECKLIST.md, ENGINE.md (how the engine + edit list work), ASSETS.md (add your own media), SAFE_SKILLS.md (checked skill list + the line to say before installing any skill)
 ├─ scripts/               check_assets.py
 ├─ tools/
 │  ├─ bin/                separate_voice, transcribe, words_lookup, verify_separation, audio_stats, match_reference, meme_punchlines,
@@ -145,6 +145,8 @@ Full details and the edit-list vocabulary: [docs/ENGINE.md](docs/ENGINE.md).
 
 - **2026-12-01** Crisp voice: clarity EQ instead of denoise in `voice_cut.py`, `VOICE_FX` to skip the engine's
   second voice pass, muffled game audio under VO.
+- **2026-12-03** `docs/SAFE_SKILLS.md`: the Claude skills I use and checked, the one line to say before installing
+  any skill, and 3 rules (padhwao, naam se bulao, kam rakho).
 - **2026-12-01** `voice_cut.py`: the creator's own recording -> tight, clean VO (fumbles / dead air cut, gentle
   speed-up, time map for frame-exact captions).
 - **2026-12-01** `voice_pick.py` (listens back to every take, keeps the expressive one that matches the script),
