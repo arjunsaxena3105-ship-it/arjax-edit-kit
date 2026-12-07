@@ -74,6 +74,9 @@ opens what your edit actually uses. Your real file names go in a private, git-ig
 - **Sets everything up** — venv, models, GPU check, asset report (`kit-setup`).
 - **Voiceovers with emotion** (`voiceover`): your own cloned voice (or a stock one) in Hindi / Hinglish /
   English and 20+ languages, per-line emotion, best-take picking, caption timings. Local GPU, no subscription.
+- **Cuts cinematic films to a song** (`cinematic-edit`): many phone clips + one track → shots mapped to your
+  storyboard, cuts on the beat, black on the song's silences, warm / dusk / cold film looks, god rays from real
+  light sources, slow motion from 60 fps clips. Reads the 10-bit camera originals, so dark night footage stays clean.
 - **Edits reels / shorts** (`reel-edit`): crops to 9:16, trims dead air, transcribes, writes word-by-word
   captions, jump zooms, popup cards from your screenshots, SFX on every beat, music bed, CTA end card, QC stills.
 - **Edits full episodes** (`episode-edit`): separates voice from game audio, transcribes (Hindi / Hinglish / English),
@@ -103,13 +106,14 @@ The QC rules it checks against are in [docs/QC_CHECKLIST.md](docs/QC_CHECKLIST.m
 ```
 arjax-edit-kit/
 ├─ README.md  CLAUDE.md  setup.ps1
-├─ .claude/skills/        kit-setup, reel-edit, voiceover, episode-edit, episode-qc, episode-shorts, asset-library
+├─ .claude/skills/        kit-setup, reel-edit, cinematic-edit, voiceover, episode-edit, episode-qc, episode-shorts, asset-library
 ├─ docs/                  STYLE.md, PLAYBOOK.md (retention + money), QC_CHECKLIST.md, ENGINE.md (how the engine + edit list work), ASSETS.md (add your own media), SAFE_SKILLS.md (checked skill list + the line to say before installing any skill)
 ├─ scripts/               check_assets.py
 ├─ tools/
 │  ├─ bin/                separate_voice, transcribe, words_lookup, verify_separation, audio_stats, match_reference, meme_punchlines,
-│  │                      cold_open (best hook moments), beats (beat grid + hits), retention_qc (hook / pacing / silence / loudness)
-│  ├─ editing/            reels_engine/ (9:16 talking-head + montage/), episode_engine/ (long form), ep3_engine/ (Shorts cutter)
+│  │                      cold_open (best hook moments), beats (beat grid + hits), retention_qc (hook / pacing / silence / loudness),
+│  │                      contact_sheet (labelled clip sheets), silences (song stops + sound windows)
+│  ├─ editing/            reels_engine/ (9:16 talking-head + montage/), cinematic_engine/ (films cut to a song), episode_engine/ (long form), ep3_engine/ (Shorts cutter)
 │  ├─ models/  venv/      created by setup.ps1
 ├─ sfx/  indian memes/  VEC ASSETS/     your media library (git-ignored)
 └─ Reel 1/  Episode 1/    one folder per video (git-ignored): raw, edit/, work/, shorts/
@@ -118,6 +122,8 @@ arjax-edit-kit/
 ## How it works (short version)
 
 Reels: `raw → transcribe --roman → Claude writes edit/edl.py → render.py (shots → audio → overlay pass) → render.py --stills (QC)`
+
+Cinematic: `clips + song → contact_sheet + silences + beats → Claude writes edit/edl.json → cine.py --stills (QC) → cine.py`
 
 Episodes: `raw → separate_voice → transcribe → Claude writes edit/edl.py → run.py (video segments) → audio.py (mix) → assemble.py → QC`
 
@@ -143,6 +149,10 @@ Full details and the edit-list vocabulary: [docs/ENGINE.md](docs/ENGINE.md).
 
 ## Changelog
 
+- **2026-12-08** Cinematic engine (`tools/editing/cinematic_engine/`, skill `cinematic-edit`): many clips + one
+  song → beat-cut film, black on the song's silences, warm / dusk / cold looks, god rays, 60 fps slow motion,
+  16-bit decode from HDR / SDR camera originals with denoise before exposure (no pixelated night shots).
+  New tools `contact_sheet.py` and `silences.py`; `opencv-python-headless` added to requirements.
 - **2026-12-01** Crisp voice: clarity EQ instead of denoise in `voice_cut.py`, `VOICE_FX` to skip the engine's
   second voice pass, muffled game audio under VO.
 - **2026-12-03** `docs/SAFE_SKILLS.md`: the Claude skills I use and checked, the one line to say before installing

@@ -141,3 +141,36 @@ Card kinds: `title`, `pill`, `repo`, `terminal`, `folder`, `progress`, `chips`, 
 life: `view_h`, `s=(from, to)`), `cta` (`word`, `line`, `rows`), `kinetic` (big titles: `lines=[(text, src_time, size, colour)]`, letters slam in
 one by one with an RGB-split glitch, `stagger`). Variants: write `edl_v2.py` with `from edl import *` and override
 what changes, render with `render.py --edl edl_v2` (own work folder, own OUT) to compare versions side by side.
+
+## Cinematic engine (16:9 films cut to a song)
+
+`tools/editing/cinematic_engine/cine.py` + `edl.json` (start from `edl.example.json`; skill: `cinematic-edit`).
+Many camera clips + one song → a graded, beat-cut film. The edit list is JSON in **song seconds**:
+
+| field | meaning |
+|---|---|
+| `footage`, `song` | clip folder and track (relative to the edl file or absolute) |
+| `song_in`, `audio_out`, `video_out` | slice of the song the film uses |
+| `size`, `fps`, `denoise` | default `[1920, 1080]`, 24, `hqdn3d=3:2.5:8:7` |
+| `segments[]` | `a`, `b` (on screen), `clip` (file name, extension optional), `src`, `speed`, `look`, `cx`/`cy`/`z` `[start, end]`, `flash`, `punch`, `shake`, `pulses`, `leak`, `rays`, `target` / `expo`, `satm`, `dn`, `fade_out` |
+| `looks` | optional overrides / new looks (`wb`, `sh`, `hi` BGR tints, `sat`, `con`, `gam`, `rays`, `hal`) |
+
+Anything outside a segment is pure black: put segments only inside the song's sound windows
+(`tools/bin/silences.py`) and start them on beats (`tools/bin/beats.py`).
+
+**Quality path** (why night footage doesn't pixelate): each segment streams 16-bit RGB straight from the camera
+original with ffmpeg. HDR (HLG / PQ, e.g. iPhone) gets a temporal denoise, then a mobius tone map that keeps
+highlights; SDR is converted at 16 bit. Exposure is raised only after that (auto, toward `target` mean luma),
+and the whole grade runs in float32: white balance and split tints, contrast, filmic shoulder, luma sharpening,
+halation + bloom, god rays, flash / light leak, vignette, matte, fine full-resolution grain (also dithers the
+8-bit encode). Reframing is Lanczos; portrait (rotated) clips are detected and fill the frame. `speed` > ~1.35
+blends frames like a 180° shutter; slow motion should come from 60 fps clips. Encode: x264 CRF 13, film tune,
+BT.709, AAC 320k.
+
+**God rays**: a radial blur of the frame's own highlights toward the light source (`rays.x`, `rays.y` in output
+px), masked to the area around it (`reach`) and screened in the look's ray colour, so a person walking through
+the light blocks the beams.
+
+QC: `cine.py edl.json qc.jpg --stills t1,t2,...` (contact sheet at song times), `--crop` for full-size PNGs.
+Helpers: `tools/bin/contact_sheet.py` (labelled sheets of every clip, HDR tone mapped, `--from/--to/--step`
+to find exact frames), `tools/bin/silences.py` (silences, stabs, sound windows).

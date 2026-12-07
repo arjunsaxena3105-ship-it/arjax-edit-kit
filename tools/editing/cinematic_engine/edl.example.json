@@ -1,0 +1,158 @@
+{
+ "_readme": "Example edit list (the coffee night-routine film). Times a/b/pulses are SONG seconds; src is seconds in the clip. Copy to Reel N/edit/edl.json and replace.",
+ "footage": "../raw shots",
+ "song": "../music/song.mp3",
+ "song_in": 0.85,
+ "audio_out": 33.84,
+ "video_out": 34.0,
+ "fps": 24,
+ "size": [
+  1920,
+  1080
+ ],
+ "denoise": "hqdn3d=3:2.5:8:7",
+ "segments": [
+  {
+   "name": "door light stab (first hit of the song)",
+   "clip": "10",
+   "a": 0.95,
+   "b": 1.43,
+   "src": 20.9,
+   "look": "dusk",
+   "z": [
+    1.06,
+    1.02
+   ],
+   "flash": 0.3,
+   "rays": {
+    "x": 1250,
+    "y": 260,
+    "s": 0.55,
+    "reach": 0.9,
+    "th": 0.45
+   },
+   "target": 0.16
+  },
+  {
+   "name": "walks out of the room",
+   "clip": "10",
+   "a": 2.08,
+   "b": 3.16,
+   "src": 19.3,
+   "speed": 1.5,
+   "look": "dusk",
+   "z": [
+    1.0,
+    1.04
+   ],
+   "flash": 0.2,
+   "rays": {
+    "x": 1250,
+    "y": 260,
+    "s": 0.55,
+    "reach": 0.9,
+    "th": 0.45
+   },
+   "target": 0.16
+  },
+  {
+   "name": "into the kitchen, window light",
+   "clip": "1",
+   "a": 4.96,
+   "b": 6.08,
+   "src": 3.9,
+   "speed": 1.5,
+   "look": "warm",
+   "cx": [
+    980,
+    980
+   ],
+   "z": [
+    1.1,
+    1.16
+   ],
+   "flash": 0.2,
+   "target": 0.2,
+   "rays": {
+    "x": 1000,
+    "y": 160,
+    "s": 0.6,
+    "reach": 0.8,
+    "th": 0.5,
+    "len": 0.7
+   }
+  },
+  {
+   "name": "portrait clip: pick the slice with cy",
+   "clip": "4",
+   "a": 7.87,
+   "b": 8.96,
+   "src": 1.0,
+   "speed": 1.8,
+   "look": "warm",
+   "cy": [
+    620,
+    700
+   ],
+   "z": [
+    1.0,
+    1.05
+   ],
+   "target": 0.15,
+   "satm": 0.82
+  },
+  {
+   "name": "DROP: 60 fps clip as slow motion",
+   "clip": "8",
+   "a": 10.75,
+   "b": 12.2,
+   "src": 3.65,
+   "speed": 0.6,
+   "look": "warm",
+   "cx": [
+    920,
+    930
+   ],
+   "cy": [
+    430,
+    440
+   ],
+   "z": [
+    1.3,
+    1.38
+   ],
+   "flash": 0.8,
+   "punch": 0.08,
+   "shake": 6,
+   "pulses": [
+    11.1
+   ],
+   "leak": 0.45,
+   "leak_dur": 0.8,
+   "target": 0.2
+  },
+  {
+   "name": "last shot, fades on the end stab",
+   "clip": "12",
+   "a": 30.95,
+   "b": 33.25,
+   "src": 11.2,
+   "speed": 0.78,
+   "look": "dusk",
+   "z": [
+    1.0,
+    1.1
+   ],
+   "flash": 0.25,
+   "fade_out": 2,
+   "target": 0.15,
+   "rays": {
+    "x": 890,
+    "y": 40,
+    "s": 0.6,
+    "th": 0.5,
+    "len": 0.75
+   }
+  }
+ ]
+}
