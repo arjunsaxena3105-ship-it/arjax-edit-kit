@@ -11,6 +11,9 @@ voice clean-up and voice/background separation, and Python + ffmpeg edit engines
   a "comment X" CTA end card, -14 LUFS. A 45 s reel renders in about 20 s.
 - **Montage engine** (9:16): many short clips cut to a music drop, speed ramps, freeze frames, text punches.
 - **Episode engine** (16:9, long form): teaser, punchline zooms, reaction memes, captions, bleeps, music beds, 1080p60.
+- **MG engine** (9:16, Remotion): motion graphics over a talking-head raw cut, MG panel on top / face below, captions on
+  the seam, full-screen MG over reading glances; price hook, beat-stepped list, dial, self-typing doc, comparison table,
+  comment-keyword CTA with a live voice waveform, share sheet. A 50 s reel renders in about a minute.
 - A Shorts cutter, a QC checklist, and Claude Code **skills** that run the whole workflow for you.
 
 You give Claude raw footage, a brief and (optionally) a reference video. Claude transcribes it, writes the edit
@@ -51,6 +54,7 @@ claude                                                      # start Claude Code 
 |---|---|---|
 | **A Windows PC with an NVIDIA GPU** (RTX recommended, recent driver) | rendering uses NVENC; Whisper and voice separation use CUDA | — |
 | **Python 3.11–3.13, ffmpeg, git** | `winget install Python.Python.3.13 Gyan.FFmpeg Git.Git` | — |
+| **Node.js 18+** (only for the MG engine) | `winget install OpenJS.NodeJS.LTS`; Remotion renders the motion graphics | — |
 | **Claude Code** with a Claude plan | it runs the skills and writes the edits | — |
 | **~5 GB free disk** + room for your recordings (a 1-hour 1080p60 raw can be 30 GB) | venv + models + renders | — |
 | **Your raw footage** (.mov / .mkv / .mp4: phone, camera, screen or game recordings) | the source | `Reel N/raw clip.mov` or `Episode N/episode N raw clip.mov` |
@@ -149,6 +153,10 @@ Full details and the edit-list vocabulary: [docs/ENGINE.md](docs/ENGINE.md).
 
 ## Changelog
 
+- **2026-12-10** MG engine (`tools/editing/mg_engine/`, skill `mg-edit`): Remotion project that renders the whole reel
+  over a raw cut from one edit list (`edl.json`): face / split / full layout with eased 0.3 s changes, pill captions on
+  the seam, 9 scene types (5 adapted from video-shotcraft cards, Apache-2.0), voice-driven waveform, BT.709 output.
+  `prep.py` builds captions + voice envelope and drafts captions from Whisper words. Speed notes in ENGINE.md.
 - **2026-12-08** Cinematic engine (`tools/editing/cinematic_engine/`, skill `cinematic-edit`): many clips + one
   song → beat-cut film, black on the song's silences, warm / dusk / cold looks, god rays, 60 fps slow motion,
   16-bit decode from HDR / SDR camera originals with denoise before exposure (no pixelated night shots).

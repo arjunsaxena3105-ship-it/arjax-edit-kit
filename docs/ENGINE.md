@@ -174,3 +174,14 @@ the light blocks the beams.
 QC: `cine.py edl.json qc.jpg --stills t1,t2,...` (contact sheet at song times), `--crop` for full-size PNGs.
 Helpers: `tools/bin/contact_sheet.py` (labelled sheets of every clip, HDR tone mapped, `--from/--to/--step`
 to find exact frames), `tools/bin/silences.py` (silences, stabs, sound windows).
+
+## MG engine (Remotion motion graphics over a raw cut)
+
+`tools/editing/mg_engine/` (skill `mg-edit`): renders the finished reel in one pass from the raw cut + `src/edl.json`
+(layout face / split / full, scenes, every word and time) + `src/data.json` (captions and voice envelope from `prep.py`).
+Scene types: hook, list, slides, app, dial, doc, table, voice, share, plus a money-notes overlay; five are adapted
+video-shotcraft cards (Apache-2.0). Needs Node 18+; `npm install` once per folder. Full reference in its README.
+
+Measured (Ryzen 5 9600X, 12 threads): full 50 s 1080×1920 render 56-78 s; a still ~10 s; first render in a new folder
+~4 min (Chrome headless download). A `--scale=0.4` check render took 52 s (decode-bound), still far quicker than 20+ stills.
+

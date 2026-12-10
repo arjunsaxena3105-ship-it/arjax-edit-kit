@@ -1,0 +1,71 @@
+{
+  "_doc": "MG edit list. All times are seconds on the raw cut (public/<video>). layout: face | split | full. Each scene: type, t0, t1 + its own text/times. Example = AI Reel 13 '2,399 bachao'.",
+  "video": "raw.mp4",
+  "faceShift": 640,
+  "series": "FREE SETUP · PART 2",
+  "layout": [
+    [0, "face"], [0.7, "split"], [5.15, "full"], [7.25, "split"], [10.22, "full"], [11.08, "split"],
+    [18.0, "full"], [27.4, "split"], [39.52, "full"], [42.55, "split"], [48.4, "face"]
+  ],
+  "lists": {
+    "numbers": {
+      "enter": 5.15,
+      "beats": [5.88, 10.68, 18.87],
+      "words": ["Claude", "free plan", "kya-kya?", "PPT", "APPS", "PROJECTS", "Claude Code", "Research"],
+      "startIdx": 2,
+      "themes": [
+        { "sub": "Free plan mein", "pill": "#E6F1EB", "bg": "#0A1210", "ink": "#0A1210", "font": "inter", "weight": 800, "ls": -0.035 },
+        { "sub": "Slides aur decks", "pill": "#3DDC97", "bg": "#04170F", "ink": "#03150D", "font": "head", "weight": 700, "ls": -0.035 },
+        { "sub": "Artifacts: apne apps", "pill": "#C8F25A", "bg": "#121806", "ink": "#141A04", "font": "inter", "weight": 900, "ls": -0.04 },
+        { "sub": "5 projects, free", "pill": "#5FE0D2", "bg": "#041619", "ink": "#03191A", "font": "mono", "weight": 800, "ls": 0 }
+      ]
+    }
+  },
+  "scenes": [
+    { "type": "hook", "t0": 0.7, "t1": 5.15, "chrome": "₹2,399 / MONTH ?",
+      "eyebrow": "CLAUDE PRO · INDIA", "price": "₹2,399", "unit": "/month", "hero": "bachao.", "number": "3",
+      "sub1": "kaam jo FREE plan", "sub2": "already karta hai.", "accent": "FREE", "chips": ["1 · PPT", "2 · APPS", "3 · PROJECTS"],
+      "at": { "price": 0.86, "strike": 1.6, "hero": 1.72, "number": 3.9, "sub": 4.0, "chips": 4.3 } },
+    { "type": "list", "t0": 5.15, "t1": 7.25, "list": "numbers" },
+    { "type": "slides", "t0": 7.25, "t1": 10.22, "chrome": "FREE PLAN · SLIDES",
+      "prompt": "College PPT bana do: 8 slides, topic \"AI in healthcare\"", "ready": "8 slides ready", "badge": "FREE",
+      "deckTitle": "AI in\nHealthcare", "deckSub": "College seminar · 8 slides", "chartTitle": "Adoption by 2026",
+      "listTitle": "Key benefits", "bullets": ["Faster diagnosis", "Lower cost", "24×7 help"],
+      "at": { "send": 8.38, "deal": 8.5, "ready": 8.91 } },
+    { "type": "list", "t0": 10.22, "t1": 11.08, "list": "numbers" },
+    { "type": "app", "t0": 11.08, "t1": 18.0, "chrome": "FREE PLAN · ARTIFACTS",
+      "lead": [["Claude", 11.05], ["ke", 11.45], ["free", 11.53], ["plan", 11.73], ["mein", 11.95]], "leadAccent": "free",
+      "title": "Artifacts", "titleMid": "bhi", "titleAccent": "FREE.", "prompt": "Mera monthly kharcha track karne ka app bana do",
+      "appName": "Kharcha Tracker", "totalLabel": "December total", "totalFrom": "8,420", "totalTo": "8,440", "currency": "₹",
+      "cats": [["Khana", 3200], ["Travel", 2100], ["Chai & snacks", 1620], ["Recharge", 1500]], "growCat": 2, "growBy": 20, "catMax": 3400,
+      "newEntry": ["Chai", "Aaj", "₹20"], "entries": [["Metro card", "Kal", "₹300"], ["Maggi + cold drink", "8 Dec", "₹90"], ["Jio recharge", "7 Dec", "₹299"]],
+      "stamp": "FREE PLAN",
+      "at": { "title": 12.09, "accent": 13.15, "bubble": 13.5, "window": 14.51, "type": 15.45, "add": 15.97, "stamp": 16.52 } },
+    { "type": "list", "t0": 18.0, "t1": 20.55, "list": "numbers" },
+    { "type": "dial", "t0": 20.55, "t1": 24.45, "label": "CLAUDE FREE PLAN", "labelRight": "3 · PROJECTS",
+      "nums": [50, 40, 30, 20, 15, 10, 5, 4, 3], "title": ["projects", "free."], "titleEm": 6.3,
+      "chipA": "Free", "chipB": ": 5 projects", "chipC": "Pro: unlimited", "at": { "hero": 21.76 } },
+    { "type": "doc", "t0": 24.45, "t1": 31.28, "chrome": "FREE PLAN · 5 PROJECTS",
+      "title": "College Notes", "section": "PROJECT INSTRUCTIONS",
+      "lines": ["Hinglish mein samjhao, simple words.", "Har answer short points mein do.", "End mein 3 exam questions bhi do."],
+      "files": ["syllabus.pdf", "unit1_notes.pdf", "pyq_2025.pdf"],
+      "chats": ["Unit 1 doubt", "PYQ 2024 solve", "Viva prep", "Notes summary", "Exam plan"], "chatTag": "follows instructions",
+      "tag": "Ek baar likho. Har chat follow karegi.", "tagAccent": ["Har", "chat"],
+      "at": { "write": 25.5, "files": 26.11, "chats": 27.63, "tag": 29.62 } },
+    { "type": "table", "t0": 31.28, "t1": 39.52, "chrome": "FREE vs PRO",
+      "title": [["Pro", true], ["kab", false], ["lo?", false]],
+      "free": ["Free", "₹0"], "pro": ["Pro", "₹2,399", "/mo"],
+      "rows": [["Slides & Docs", "y", "y"], ["Artifacts (apps)", "y", "y"], ["Projects", "5", "Unlimited"], ["Claude Code", "n", "y"]],
+      "highlightRow": 3, "chips": [["laptop", "Khud ka code", 33.74], ["case", "Client ka kaam", 35.62]], "chipTag": "PRO", "stamp": "FREE",
+      "at": { "highlight": 32.9, "other": 36.72, "stamp": 36.98, "pulse": 38.4 } },
+    { "type": "voice", "t0": 39.52, "t1": 44.95, "chrome": "COMMENT → DM",
+      "hint": "Teeno prompts chahiye?", "keyword": "FREE", "label": "Comment box sun raha hai", "posted": "Comment posted · @arjax._",
+      "note": "Pehle follow karo, warna DM nahi aayega", "dmName": "arjax._", "dmText": "Ye rahe tumhare 3 prompts",
+      "at": { "keyword": 42.64, "submit": 43.0, "note": 43.5, "dm": 44.08 } },
+    { "type": "share", "t0": 44.95, "t1": 48.75, "chrome": "SHARE",
+      "title": [["Us", false], ["dost", true], ["ko", false], ["bhejo.", false]], "sub": "jo Claude Pro lene ja raha hai",
+      "people": [["Rahul", "#6AA8FF"], ["Dost", "#FFB84D"], ["Priya", "#FF7EB6"], ["Aman", "#9D8AFF"]], "heroIdx": 1, "heroTag": "PRO LENE WALA",
+      "send": "Send reel", "sent": "Sent", "at": { "hero": 45.76, "send": 47.62, "sent": 47.95 } }
+  ],
+  "notes": { "start": 49.2, "label": "2399", "symbol": "₹" }
+}
