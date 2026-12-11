@@ -4,7 +4,7 @@ import numpy as np
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEMES = os.path.dirname(TOOLS)
-MODELS = os.path.join(TOOLS, "models")
+MODELS = os.environ.get("ARJAX_MODELS") or os.path.join(TOOLS, "models")   # env: share one model folder
 WHISPER = os.path.join(MODELS, "whisper-large-v3-turbo")
 VOCAL_MODEL = os.path.join(MODELS, "Kim_Vocal_2.onnx")
 RESOLVE = r"C:\Program Files\Blackmagic Design\DaVinci Resolve"   # ships CUDA 12 + cuDNN 9 DLLs we reuse

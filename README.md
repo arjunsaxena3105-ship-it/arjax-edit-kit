@@ -153,6 +153,9 @@ Full details and the edit-list vocabulary: [docs/ENGINE.md](docs/ENGINE.md).
 
 ## Changelog
 
+- **2026-12-11** MCP server (`tools/mcp/arjax_edit_mcp.py`): Claude Desktop / Code / any MCP app can call the kit as
+  tools: `video_info`, `cut_pauses`, `add_captions` (Roman-Hinglish Whisper + pill captions), `export_reel` (9:16, -14 LUFS).
+  HDR phone clips tone-mapped, NVENC with CPU fallback. Setup in `tools/mcp/README.md`. `ARJAX_MODELS` env lets tools share one model folder.
 - **2026-12-10** MG engine (`tools/editing/mg_engine/`, skill `mg-edit`): Remotion project that renders the whole reel
   over a raw cut from one edit list (`edl.json`): face / split / full layout with eased 0.3 s changes, pill captions on
   the seam, 9 scene types (5 adapted from video-shotcraft cards, Apache-2.0), voice-driven waveform, BT.709 output.
